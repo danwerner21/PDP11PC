@@ -1,0 +1,52 @@
+4 MB RAM test for the PDP-11/Hack CPU V2-3TH. Start with 1000G in ODT.
+Prints '.' after each good pass; halts at ERR on the first error.
+R1 = block (PAR), R2 = address in window (140000-157776), R3 = expected, R4 = actual, R0 = pattern mask
+
+001000  005037 177746          START  CLR @#177746      ; cache bypass off
+001004  012737 000006 000004          MOV #6,@#4        ; bus error -> HALT at 6
+001012  005037 000006                 CLR @#6
+001016  012737 000252 000250          MOV #252,@#250    ; MMU trap -> HALT at 252
+001024  005037 000252                 CLR @#252
+001030  012706 001000                 MOV #1000,SP
+001034  012737 077406 172300          MOV #77406,@#172300 ; page 0 read/write
+001042  012737 077406 172314          MOV #77406,@#172314 ; page 6 = test window
+001050  012737 077406 172316          MOV #77406,@#172316 ; page 7 = I/O page
+001056  005037 172340                 CLR @#172340
+001062  012737 177600 172356          MOV #177600,@#172356
+001070  012737 000020 172516          MOV #20,@#172516  ; 22-bit addressing
+001076  012737 000001 177572          MOV #1,@#177572   ; MMU on
+001104  005000                        CLR R0            ; pattern mask
+001106  012701 000200          PASS   MOV #200,R1       ; first 8 KB block after the program
+001112  010137 172354          W1     MOV R1,@#172354
+001116  012702 140000                 MOV #140000,R2
+001122  010203                 W2     MOV R2,R3
+001124  060103                        ADD R1,R3
+001126  074003                        XOR R0,R3
+001130  010322                        MOV R3,(R2)+
+001132  020227 160000                 CMP R2,#160000
+001136  001371                        BNE W2
+001140  062701 000200                 ADD #200,R1
+001144  020127 177600                 CMP R1,#177600
+001150  001360                        BNE W1
+001152  012701 000200          PASS2  MOV #200,R1       ; check, then rewrite inverted
+001156  010137 172354          V1     MOV R1,@#172354
+001162  012702 140000                 MOV #140000,R2
+001166  010203                 V2     MOV R2,R3
+001170  060103                        ADD R1,R3
+001172  074003                        XOR R0,R3         ; R3 = expected
+001174  011204                        MOV (R2),R4       ; R4 = actual
+001176  020403                        CMP R4,R3
+001200  001022                        BNE ERR
+001202  005104                        COM R4
+001204  010422                        MOV R4,(R2)+      ; leave it inverted
+001206  020227 160000                 CMP R2,#160000
+001212  001365                        BNE V2
+001214  062701 000200                 ADD #200,R1
+001220  020127 177600                 CMP R1,#177600
+001224  001354                        BNE V1
+001226  105737 177564          T      TSTB @#177564
+001232  100375                        BPL T
+001234  112737 000056 177566          MOVB #'.,@#177566
+001242  005100                        COM R0            ; now expect the inverted data
+001244  000742                        BR PASS2
+001246  000000                 ERR    HALT

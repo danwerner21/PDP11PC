@@ -1,0 +1,947 @@
+%SIGNAL
+PIN  12 = !ABORT 
+PIN  63 =  AIO0 
+PIN  64 =  AIO1 
+PIN  65 =  AIO2 
+PIN  67 =  AIO3 
+PIN   2 = !ALE 
+PIN   0 =  ASSEVENT 
+PIN   8 = !BBS7 
+PIN  21 = !BDIN 
+PIN  51 = !BDMGO 
+PIN  22 = !BDOUT 
+PIN  45 = !BIAKO 
+PIN  68 =  BPOK 
+PIN  44 = !BRPLY 
+PIN  77 =  BS0 
+PIN  79 =  BS1 
+PIN  76 = !BSACK 
+PIN  55 = !BSYNC 
+PIN  54 = !BUFCTL 
+PIN  35 = !BWTBT 
+PIN  83 =  CLK 
+PIN  70 = !CLOCK 
+PIN   0 =  CNT0 
+PIN   0 =  CNT1 
+PIN   0 =  CNT2 
+PIN   0 =  CNT3 
+PIN   0 =  CNT4 
+PIN   0 =  CNT5 
+PIN   0 =  CNT6 
+PIN   0 =  CNT7 
+PIN  37 = !CON 
+PIN   4 = !CONT 
+PIN  30 =  DAL0 
+PIN  34 =  DAL1 
+PIN  52 =  DAL2 
+PIN  56 =  DAL3 
+PIN  29 =  DAL4 
+PIN  49 =  DAL5 
+PIN  24 =  DAL6 
+PIN  28 =  DAL7 
+PIN  57 =  DAL8 
+PIN  58 =  DAL9 
+PIN  61 =  DAL10 
+PIN  40 =  DAL11 
+PIN  60 =  DAL12 
+PIN   6 =  DALOE 
+PIN   0 =  DIN 
+PIN   0 =  DMA0 
+PIN   0 =  DMA1 
+PIN   0 =  DMA2 
+PIN   0 =  DMAACT 
+PIN   0 =  DMG 
+PIN   0 =  DRPLY 
+PIN   9 =  DV 
+PIN  50 =  EVENT 
+PIN   0 =  EXTIO 
+PIN   0 =  IACK0 
+PIN   0 =  IACK1 
+PIN   0 =  IACK2 
+PIN   0 =  IACK3 
+PIN   0 =  IAKI 
+PIN   0 =  IAKO 
+PIN  17 =  INIT 
+PIN   0 =  KW11 
+PIN   0 =  LAIO0 
+PIN   0 =  LAIO1 
+PIN   0 =  LAIO2 
+PIN   0 =  LAIO3 
+PIN  25 = !LB 
+PIN   0 =  LBA0 
+PIN   0 =  LBS0 
+PIN   0 =  LBS1 
+PIN   0 =  LCON 
+PIN  46 =  LE 
+PIN   0 =  LROM 
+PIN   0 =  LSLU 
+PIN   0 =  LTCIE 
+PIN   0 =  LTCSET 
+PIN   0 =  MAINT 
+PIN  69 = !MAP 
+PIN  20 =  MEMCE 
+PIN  18 =  ODT 
+PIN  48 = !OE 
+PIN  16 =  OEBUS 
+PIN  15 = !OEDAL 
+PIN  41 = !OEX 
+PIN  33 = !ONBIRQ 
+PIN   0 =  PUP 
+PIN   0 =  QADDR 
+PIN   0 =  QBS7 
+PIN   0 =  QBUS0 
+PIN   0 =  QBUS1 
+PIN   0 =  QBUS2 
+PIN   0 =  QDATA 
+PIN   0 =  QSYNC 
+PIN  73 =  RCVIRQA 
+PIN  75 =  RCVIRQC 
+PIN   0 =  RDMEM 
+PIN  36 = !ROM 
+PIN   0 =  RPLY 
+PIN   0 =  RRPLY 
+PIN   0 =  RXACKA 
+PIN   0 =  RXACKC 
+PIN   0 =  RXIRQA 
+PIN   0 =  RXIRQC 
+PIN  10 =  SAB 
+PIN   0 =  SACK 
+PIN   5 = !SCTL 
+PIN  39 = !SLU 
+PIN   1 = !STRB 
+PIN   0 =  TIMEOUT 
+PIN   0 =  TOY 
+PIN  11 = !TOYCE 
+PIN   0 =  TXACKA 
+PIN   0 =  TXACKC 
+PIN   0 =  TXIRQA 
+PIN   0 =  TXIRQC 
+PIN  27 = !UB 
+PIN  31 = !WE 
+PIN   0 =  WEROM 
+PIN  74 =  XMTIRQA 
+PIN  81 =  XMTIRQC 
+%END
+
+%FIELD
+FIELD COUNT = CNT7,CNT6,CNT5,CNT4,CNT3,CNT2,CNT1,CNT0
+FIELD DMA = DMA2,DMA1,DMA0
+FIELD IACK = IACK3,IACK2,IACK1,IACK0
+FIELD LAIO = LAIO3,LAIO2,LAIO1,LAIO0
+FIELD LBS = LBS1,LBS0
+FIELD QBUS = QBUS2,QBUS1,QBUS0
+%END
+
+%EQUATION
+ABORT =>
+    SCTL & TIMEOUT
+
+ASSEVENT.d  =>
+    AIO0 & !AIO1 & AIO2 & !AIO3 & !DAL0.io  & !DAL1.io  & !DAL2.io  & !DAL3.io  & !DAL4.io  & !DAL5.io  & DAL6.io  & !DAL7.io 
+
+ASSEVENT.ck  =>
+    ALE
+
+BBS7 =>
+    QBS7
+
+BDIN =>
+    DIN
+  # !LAIO2 & LAIO3 & !LBS0 & LBS1 & QDATA
+
+BDMGO.d  =>
+    !DMA0 & !DMA1 & DMA2
+  # !DMA0 & DMA1 & !DMA2 & DMG
+
+BDMGO.ar  =>
+    !STRB
+
+BDMGO.ck  =>
+    CLK
+
+BDOUT =>
+    !LAIO2 & !LAIO3 & !LBS0 & LBS1 & QDATA
+
+BIAKO =>
+    IAKO & !RXACKA & !RXACKC & !TXACKA & !TXACKC
+
+BRPLY =>
+    DMAACT & DRPLY
+
+BSYNC =>
+    !DMAACT & QSYNC
+
+BWTBT =>
+    !LAIO2 & !LAIO3 & QADDR
+  # !LAIO0 & LAIO1 & !LAIO2 & !LAIO3 & QDATA
+  # LAIO0 & !LAIO1 & !LAIO2 & !LAIO3 & QDATA
+
+CNT0.t  =>
+    !TIMEOUT
+
+CNT0.ar  =>
+    !STRB
+
+CNT0.ck  =>
+    CLK
+
+CNT1.t  =>
+    CNT0
+
+CNT1.ar  =>
+    !STRB
+
+CNT1.ck  =>
+    CLK
+
+CNT2.t  =>
+    CNT0 & CNT1
+
+CNT2.ar  =>
+    !STRB
+
+CNT2.ck  =>
+    CLK
+
+CNT3.t  =>
+    CNT0 & CNT1 & CNT2
+
+CNT3.ar  =>
+    !STRB
+
+CNT3.ck  =>
+    CLK
+
+CNT4.t  =>
+    CNT0 & CNT1 & CNT2 & CNT3
+
+CNT4.ar  =>
+    !STRB
+
+CNT4.ck  =>
+    CLK
+
+CNT5.t  =>
+    CNT0 & CNT1 & CNT2 & CNT3 & CNT4
+
+CNT5.ar  =>
+    !STRB
+
+CNT5.ck  =>
+    CLK
+
+CNT6.t  =>
+    CNT0 & CNT1 & CNT2 & CNT3 & CNT4 & CNT5
+
+CNT6.ar  =>
+    !STRB
+
+CNT6.ck  =>
+    CLK
+
+CNT7.t  =>
+    CNT0 & CNT1 & CNT2 & CNT3 & CNT4 & CNT5 & CNT6
+
+CNT7.ar  =>
+    !STRB
+
+CNT7.ck  =>
+    CLK
+
+CON =>
+    LAIO0 & !LAIO2 & !LBS0 & LBS1 & LCON & STRB
+  # !LAIO2 & LAIO3 & !LBS0 & LBS1 & LCON & STRB
+
+CONT =>
+    !LAIO2 & LBS0
+  # !QBUS1 & QBUS2
+  # SCTL & TIMEOUT
+  # !DMA0 & DMA1 & DMA2
+  # !LAIO1 & LAIO2 & !LAIO3
+  # !LAIO2 & !LAIO3 & !LBS1
+  # !IACK0 & !IACK1 & !IACK2 & IACK3
+  # IACK0 & IACK1 & IACK2 & !IACK3
+  # !IACK0 & !IACK1 & IACK2 & !IACK3
+  # !LAIO0 & LAIO1 & LAIO2 & LAIO3
+  # !LAIO0 & LAIO1 & !LAIO2 & !LBS1
+  # !EXTIO & !LAIO2 & LBS1 & SCTL
+
+DAL0 =>
+    BPOK & !LAIO2 & LAIO3 & MAINT
+  # BPOK & !LAIO0 & LAIO1 & LAIO2 & LAIO3 & PUP
+
+DAL0.oe  =>
+    DALOE
+
+DAL1 =>
+    !LAIO2 & LAIO3 & MAINT
+  # !LAIO0 & LAIO1 & LAIO2 & LAIO3 & PUP
+
+DAL1.oe  =>
+    DALOE
+
+DAL2 =>
+    IAKO & !RXACKC & TXACKC
+  # IAKO & !RXACKA & !RXACKC & TXACKA
+
+DAL2.oe  =>
+    DALOE
+
+DAL3 =>
+    0 
+
+DAL3.oe  =>
+    DALOE
+
+DAL4 =>
+    IAKO & RXACKC
+  # IAKO & TXACKC
+  # !LAIO2 & LAIO3 & MAINT
+
+DAL4.oe  =>
+    DALOE
+
+DAL5 =>
+    IAKO & RXACKC
+  # IAKO & TXACKC
+
+DAL5.oe  =>
+    DALOE
+
+DAL6 =>
+    !LAIO2 & LAIO3 & MAINT
+  # KW11 & !LAIO2 & LAIO3 & LTCIE
+  # IAKO & RXACKA & !RXACKC & !TXACKC
+  # IAKO & !RXACKC & TXACKA & !TXACKC
+
+DAL6.oe  =>
+    DALOE
+
+DAL7 =>
+    KW11 & !LAIO2 & LAIO3 & LTCSET
+  # IAKO & RXACKA & !RXACKC & !TXACKC
+  # IAKO & !RXACKC & TXACKA & !TXACKC
+
+DAL7.oe  =>
+    DALOE
+
+DAL8 =>
+    0 
+
+DAL8.oe  =>
+    DALOE & !TOY
+  # DALOE & !LBS1
+  # DALOE & LBS0
+  # DALOE & !LAIO3
+  # DALOE & LAIO2
+
+DAL9 =>
+    0 
+
+DAL9.oe  =>
+    DALOE
+
+DAL10 =>
+    0 
+
+DAL10.oe  =>
+    DALOE
+
+DAL11 =>
+    0 
+
+DAL11.oe  =>
+    DALOE
+
+DAL12 =>
+    0 
+
+DAL12.oe  =>
+    DALOE
+
+DALOE =>
+    !IACK0 & !IACK1 & IACK2 & !IACK3
+  # BUFCTL & KW11 & !LAIO2 & LAIO3 & !LBS0 & LBS1
+  # BUFCTL & !LAIO2 & LAIO3 & LBS0 & !LBS1 & MAINT
+  # BUFCTL & !LAIO0 & LAIO1 & LAIO2 & LAIO3 & PUP
+  # BUFCTL & !LAIO2 & LAIO3 & !LBS0 & LBS1 & TOY
+
+DIN.d  =>
+    !IACK0 & IACK1 & !IACK3
+  # !IACK1 & IACK2 & !IACK3
+  # IACK0 & !IACK2 & !IACK3
+  # IACK0 & !IACK3 & SCTL
+  # !IACK0 & !IACK3 & LAIO0 & !LAIO1 & LAIO2 & LAIO3
+
+DIN.ar  =>
+    !STRB
+
+DIN.ck  =>
+    CLK
+
+DMA0.d  =>
+    DMA0 & DMA1 & !DMA2
+  # !DMA0 & !DMA1 & !DMA2
+  # !DMA0 & !DMA2 & !DMG
+  # !DMA1 & DMA2 & SACK
+
+DMA0.ar  =>
+    !STRB
+
+DMA0.ck  =>
+    CLK
+
+DMA1.d  =>
+    DMA0 & !DMA2
+  # !DMA0 & DMA1 & DMA2
+  # !DMA0 & DMA1 & !DMG
+  # DMA0 & !DMA1 & !SACK
+
+DMA1.ar  =>
+    !STRB
+
+DMA1.ck  =>
+    CLK
+
+DMA2.d  =>
+    !DMA0 & DMA2
+  # !DMA1 & DMA2
+  # !DMA0 & DMA1 & DMG
+
+DMA2.ar  =>
+    !STRB
+
+DMA2.ck  =>
+    CLK
+
+DMAACT.d  =>
+    !DMA0 & !DMA1 & DMA2
+  # !DMA1 & DMA2 & SACK
+  # !DMA0 & DMA1 & !DMA2 & DMG
+
+DMAACT.ar  =>
+    !STRB
+
+DMAACT.ck  =>
+    CLK
+
+DMG.d  =>
+    LAIO0 & LAIO1 & LAIO2 & LAIO3 & MAP
+  # !LAIO1 & !LAIO2 & LAIO3 & !LBS0 & !LBS1 & MAP
+
+DMG.ar  =>
+    INIT
+
+DMG.ck  =>
+    CLK
+
+DRPLY.d  =>
+    BDIN.io  & BSYNC.io 
+  # BDOUT.io  & BSYNC.io 
+
+DRPLY.ar  =>
+    !STRB
+
+DRPLY.ck  =>
+    CLK
+
+DV =>
+    !LAIO0 & LAIO1 & LAIO2 & LAIO3
+  # LAIO0 & !LAIO1 & LAIO2 & LAIO3
+  # !LAIO2 & LAIO3 & !LBS0 & LBS1
+
+EVENT.d  =>
+    !LTCIE
+
+EVENT.ap  =>
+    ASSEVENT & SCTL
+  # INIT
+
+EVENT.ck  =>
+    CLOCK
+
+!EXTIO =>
+    KW11
+  # LCON
+  # LROM
+  # LSLU
+  # TOY
+
+IACK0.d  =>
+    !IACK0 & IACK1 & !IACK2 & !IACK3
+  # IACK1 & !IACK2 & !IACK3 & !IAKI
+  # !IACK0 & IACK1 & !IACK3 & RPLY.io 
+  # IACK0 & IACK1 & IACK2 & !IACK3 & SCTL
+  # !IACK0 & !IACK2 & !IACK3 & LAIO0 & !LAIO1 & LAIO2 & LAIO3
+
+IACK0.ar  =>
+    !STRB
+
+IACK0.ck  =>
+    CLK
+
+IACK1.d  =>
+    !IACK0 & IACK1 & !IACK3
+  # IACK0 & !IACK1 & !IACK3
+  # IACK0 & IACK2 & !IACK3 & SCTL
+
+IACK1.ar  =>
+    !STRB
+
+IACK1.ck  =>
+    CLK
+
+IACK2.d  =>
+    !IACK0 & IACK2 & !IACK3
+  # !IACK1 & IACK2 & !IACK3
+  # IACK2 & !IACK3 & SCTL
+  # IACK0 & IACK1 & !IACK2 & !IACK3
+
+IACK2.ar  =>
+    !STRB
+
+IACK2.ck  =>
+    CLK
+
+IACK3.d  =>
+    !IACK0 & !IACK1 & !IACK2 & IACK3
+  # IACK0 & IACK1 & IACK2 & !IACK3 & !SCTL
+
+IACK3.ar  =>
+    !STRB
+
+IACK3.ck  =>
+    CLK
+
+IACKIO =>
+    LAIO0 & !LAIO1 & LAIO2 & LAIO3
+
+IAKI =>
+    RXACKA
+  # RXACKC
+  # TXACKA
+  # TXACKC
+
+IAKO.d  =>
+    !IACK0 & IACK2 & !IACK3
+  # !IACK1 & IACK2 & !IACK3
+  # IACK2 & !IACK3 & SCTL
+  # IACK0 & IACK1 & !IACK2 & !IACK3
+
+IAKO.ar  =>
+    !STRB
+
+IAKO.ck  =>
+    CLK
+
+INIT.d  =>
+    !DAL7.io 
+
+INIT.ce  =>
+    AIO0 & !AIO1 & AIO2 & !AIO3 & !DAL0.io  & !DAL1.io  & DAL2.io  & DAL3.io  & !DAL4.io  & !DAL5.io  & !DAL6.io 
+
+INIT.ck  =>
+    ALE
+
+KW11.d  =>
+    DAL1.io  & DAL2.io  & !DAL3.io  & !DAL4.io  & DAL5.io  & DAL6.io  & !DAL7.io  & DAL8.io  & DAL9.io  & DAL10.io  & DAL11.io  & DAL12.io 
+
+KW11.ck  =>
+    ALE
+
+LAIO0.d  =>
+    AIO0 & AIO2 & AIO3
+  # !AIO1 & AIO2 & AIO3
+  # !AIO1 & !AIO2 & !AIO3
+  # !AIO2 & !AIO3 & !DAL0.io 
+
+LAIO0.ck  =>
+    ALE
+
+LAIO1.d  =>
+    !AIO0 & AIO1 & AIO3
+  # AIO1 & AIO2 & AIO3
+  # !AIO1 & !AIO2 & !AIO3
+  # !AIO2 & !AIO3 & DAL0.io 
+
+LAIO1.ck  =>
+    ALE
+
+LAIO2.d  =>
+    AIO0 & !AIO1 & AIO2
+  # AIO1 & AIO2 & AIO3
+  # !AIO1 & AIO2 & !AIO3
+
+LAIO2.ck  =>
+    ALE
+
+LAIO3.d  =>
+    AIO3
+
+LAIO3.ck  =>
+    ALE
+
+LB =>
+    BDIN.io  & DMAACT
+  # BDOUT.io  & !BWTBT.io  & DMAACT
+  # BDOUT.io  & DMAACT & !LBA0
+  # BUFCTL & !DMAACT & !LAIO2 & LAIO3
+  # !BUFCTL & !DMAACT & LAIO0 & !LAIO2 & !LAIO3 & SCTL
+
+LBA0.d  =>
+    DAL0.io 
+
+LBA0.ck  =>
+    BSYNC.io 
+
+LBS0.d  =>
+    BS0
+
+LBS0.ck  =>
+    ALE
+
+LBS1.d  =>
+    BS1
+
+LBS1.ck  =>
+    ALE
+
+LCON.d  =>
+    !DAL3.io  & DAL4.io  & DAL5.io  & DAL6.io  & !DAL7.io  & DAL8.io  & DAL9.io  & DAL10.io  & DAL11.io  & DAL12.io 
+
+LCON.ck  =>
+    ALE
+
+LE =>
+    ALE
+  # BSYNC.io  & DMAACT
+
+LROM.d  =>
+    DAL9.io  & DAL10.io  & !DAL11.io  & DAL12.io 
+  # DAL9.io  & !DAL10.io  & DAL11.io  & !DAL12.io 
+
+LROM.ck  =>
+    ALE
+
+LSLU.d  =>
+    !DAL3.io  & !DAL4.io  & !DAL5.io  & DAL6.io  & !DAL7.io  & DAL8.io  & !DAL9.io  & DAL10.io  & DAL11.io  & DAL12.io 
+
+LSLU.ck  =>
+    ALE
+
+LTCIE.d  =>
+    DAL6.io 
+
+LTCIE.ar  =>
+    INIT
+
+LTCIE.ck  =>
+    KW11 & LAIO0 & !LAIO2 & !LAIO3 & !LBS0 & LBS1 & !SCTL
+
+LTCSET.d  =>
+    1 
+
+LTCSET.ar  =>
+    INIT
+  # KW11 & LAIO0 & !LAIO2 & !LAIO3 & !LBS0 & LBS1 & !SCTL
+
+LTCSET.ck  =>
+    CLOCK
+
+MAINT.d  =>
+    !DAL1.io  & !DAL2.io  & DAL3.io  & !DAL4.io  & DAL5.io  & DAL6.io  & DAL7.io  & DAL8.io  & DAL9.io  & DAL10.io  & DAL11.io  & DAL12.io 
+
+MAINT.ck  =>
+    ALE
+
+MEMCE =>
+    BSYNC.io  & DMAACT
+  # !DMAACT & !LAIO2 & !LBS0 & !LBS1
+
+ODT.d  =>
+    !DAL7.io 
+
+ODT.ce  =>
+    AIO0 & !AIO1 & AIO2 & !AIO3 & !DAL0.io  & !DAL1.io  & DAL2.io  & DAL3.io  & DAL4.io  & !DAL5.io  & !DAL6.io 
+
+ODT.ck  =>
+    ALE
+
+OE =>
+    BDIN.io  & BSYNC.io  & DMAACT
+  # BUFCTL & !DMAACT & !LAIO2 & LAIO3
+
+OEBUS =>
+    !DMAACT & QADDR
+  # BSACK & DMAACT & RDMEM
+  # !DMAACT & !LAIO2 & !LAIO3 & !LBS0 & LBS1 & QDATA
+
+OEDAL =>
+    BSACK & DMAACT & !RDMEM
+  # BIAKO & BUFCTL & DIN & !DMAACT
+  # !DMAACT & !LAIO2 & LAIO3 & !LBS0 & LBS1 & QDATA
+
+OEX =>
+    !DMAACT & !LBS0 & !LBS1
+
+ONBIRQ =>
+    RCVIRQA & !RXIRQA
+  # RCVIRQC & !RXIRQC
+  # !TXIRQA & XMTIRQA
+  # !TXIRQC & XMTIRQC
+
+PUP.d  =>
+    !DAL0.io  & !DAL2.io  & !DAL3.io  & !DAL4.io  & !DAL5.io  & !DAL6.io  & !DAL7.io 
+
+PUP.ck  =>
+    ALE
+
+QADDR.d  =>
+    QBUS0 & !QBUS1 & !QBUS2
+  # EXTIO & !LAIO2 & !LBS0 & LBS1 & !QBUS1 & !QBUS2
+
+QADDR.ar  =>
+    !STRB
+
+QADDR.ck  =>
+    CLK
+
+QBS7.d  =>
+    QBUS0 & !QBUS1 & !QBUS2
+  # EXTIO & !LAIO2 & !LBS0 & LBS1 & !QBUS1 & !QBUS2
+
+QBS7.ar  =>
+    !STRB
+
+QBS7.ck  =>
+    CLK
+
+QBUS0.d  =>
+    QBUS0 & !QBUS1 & QBUS2
+  # !QBUS0 & QBUS1 & !QBUS2
+  # QBUS1 & !QBUS2 & !RPLY
+  # !QBUS1 & QBUS2 & !SCTL
+  # EXTIO & !LAIO2 & !LBS0 & LBS1 & !QBUS0 & !QBUS2
+
+QBUS0.ar  =>
+    !STRB
+
+QBUS0.ck  =>
+    CLK
+
+QBUS1.d  =>
+    !QBUS0 & QBUS1 & !QBUS2
+  # QBUS0 & !QBUS1 & !QBUS2
+  # QBUS0 & !QBUS2 & !RPLY
+
+QBUS1.ar  =>
+    !STRB
+
+QBUS1.ck  =>
+    CLK
+
+QBUS2.d  =>
+    !QBUS1 & QBUS2
+  # QBUS0 & QBUS1 & !QBUS2 & RPLY
+
+QBUS2.ar  =>
+    !STRB
+
+QBUS2.ck  =>
+    CLK
+
+QBUSIO =>
+    EXTIO & !LAIO2 & !LBS0 & LBS1
+
+QDATA.d  =>
+    QBUS1 & !QBUS2
+  # !QBUS0 & !QBUS1 & QBUS2 & SCTL
+
+QDATA.ar  =>
+    !STRB
+
+QDATA.ck  =>
+    CLK
+
+QSYNC.d  =>
+    QBUS0 & !QBUS2
+  # QBUS1 & !QBUS2
+  # !QBUS0 & !QBUS1 & QBUS2
+
+QSYNC.ar  =>
+    !STRB
+
+QSYNC.ck  =>
+    CLK
+
+RDMEM.d  =>
+    0 
+
+RDMEM.ap  =>
+    BDIN.io  & DMAACT
+
+RDMEM.ar  =>
+    !STRB
+
+RDMEM.ck  =>
+    0 
+
+ROM =>
+    !LAIO2 & LAIO3 & !LBS0 & LBS1 & LROM & STRB
+  # LAIO0 & LAIO1 & !LAIO2 & !LBS0 & LBS1 & LROM & STRB & WEROM
+
+RPLY.d  =>
+    RRPLY.io 
+
+RPLY.ar  =>
+    INIT
+
+RPLY.ck  =>
+    CLK
+
+RRPLY.d  =>
+    BRPLY.io 
+
+RRPLY.ar  =>
+    INIT
+
+RRPLY.ck  =>
+    CLK
+
+RXACKA.d  =>
+    RCVIRQA & !RXIRQA
+
+RXACKA.ar  =>
+    INIT
+
+RXACKA.ck  =>
+    DIN
+
+RXACKC.d  =>
+    RCVIRQC & !RXIRQC
+
+RXACKC.ar  =>
+    INIT
+
+RXACKC.ck  =>
+    DIN
+
+RXIRQA.d  =>
+    0 
+
+RXIRQA.ap  =>
+    IAKO & RXACKA & !RXACKC & !TXACKC
+
+RXIRQA.ar  =>
+    INIT
+
+RXIRQA.ck  =>
+    RCVIRQA
+
+RXIRQC.d  =>
+    0 
+
+RXIRQC.ap  =>
+    IAKO & RXACKC
+
+RXIRQC.ar  =>
+    INIT
+
+RXIRQC.ck  =>
+    RCVIRQC
+
+SAB =>
+    QADDR
+
+SACK.d  =>
+    BSACK.io 
+
+SACK.ar  =>
+    INIT
+
+SACK.ck  =>
+    CLK
+
+SLU =>
+    LAIO0 & !LAIO2 & !LBS0 & LBS1 & LSLU & STRB
+  # !LAIO2 & LAIO3 & !LBS0 & LBS1 & LSLU & STRB
+
+TIMEOUT =>
+    CNT4 & CNT5 & CNT6 & CNT7
+
+TOY.d  =>
+    DAL1.io  & DAL2.io  & !DAL3.io  & DAL4.io  & !DAL5.io  & DAL6.io  & !DAL7.io  & DAL8.io  & DAL9.io  & DAL10.io  & DAL11.io  & DAL12.io 
+
+TOY.ck  =>
+    ALE
+
+TOYCE =>
+    LAIO1 & !LAIO2 & !LBS0 & LBS1 & SCTL & TOY
+  # !LAIO2 & LAIO3 & !LBS0 & LBS1 & SCTL & TOY
+
+TOYRD =>
+    !LAIO2 & LAIO3 & !LBS0 & LBS1 & TOY
+
+TXACKA.d  =>
+    !TXIRQA & XMTIRQA
+
+TXACKA.ar  =>
+    INIT
+
+TXACKA.ck  =>
+    DIN
+
+TXACKC.d  =>
+    !TXIRQC & XMTIRQC
+
+TXACKC.ar  =>
+    INIT
+
+TXACKC.ck  =>
+    DIN
+
+TXIRQA.d  =>
+    0 
+
+TXIRQA.ap  =>
+    IAKO & !RXACKA & !RXACKC & TXACKA & !TXACKC
+
+TXIRQA.ar  =>
+    INIT
+
+TXIRQA.ck  =>
+    XMTIRQA
+
+TXIRQC.d  =>
+    0 
+
+TXIRQC.ap  =>
+    IAKO & !RXACKC & TXACKC
+
+TXIRQC.ar  =>
+    INIT
+
+TXIRQC.ck  =>
+    XMTIRQC
+
+UB =>
+    BDIN.io  & DMAACT
+  # BDOUT.io  & !BWTBT.io  & DMAACT
+  # BDOUT.io  & DMAACT & LBA0
+  # BUFCTL & !DMAACT & !LAIO2 & LAIO3
+  # !BUFCTL & !DMAACT & LAIO1 & !LAIO2 & !LAIO3 & SCTL
+
+WE =>
+    BDOUT.io  & BSYNC.io  & DMAACT
+  # !BUFCTL & !DMAACT & !LAIO2 & !LAIO3 & SCTL
+
+WEROM.d  =>
+    DAL0.io 
+
+WEROM.ar  =>
+    INIT
+
+WEROM.ck  =>
+    KW11 & LAIO0 & !LAIO2 & !LAIO3 & !LBS0 & LBS1 & !SCTL
+
+%END

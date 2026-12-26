@@ -1,0 +1,275 @@
+	.title	BOOT	Boot ROM for the PDP-11/Hack CPU V2-3TH
+;
+;	173000G		boot DU0 (MSCP controller at 172150)
+;	165000G		menu
+;
+;	This DCJ11 powers up with cache bypass set (CCR = 001000). The CPLD
+;	can't finish bypassed RAM reads, so every entry point clears the CCR
+;	before anything uses RAM or the stack.
+;
+;	The MSCP and RL11 sequences follow the DEC M9312 boot PROMs. The
+;	loaded boot block is entered at 0 with R0 = unit and R1 = CSR.
+;
+CCR	= 177746		; cache control register
+PSW	= 177776
+RCSR	= 177560		; console
+RBUF	= 177562
+XCSR	= 177564
+XBUF	= 177566
+MSCSR	= 172150		; MSCP controller
+RLCSR	= 174400		; RL11 / RLV12 controller
+MMR0	= 177572
+STACK	= 157000
+TMO	= 144			; timeout, roughly 0.2 s per count
+
+RPKT	= 1004			; MSCP response packet
+CPKT	= 1070			; MSCP command packet
+COMM	= 2404			; MSCP rings (one entry each)
+
+	.asect
+;-----------------------------------------------------------------------
+;	Page 1: menu, console routines, RAM test
+;-----------------------------------------------------------------------
+	.=165000
+START:	CLR	@#CCR
+	MOV	#340,@#PSW
+	MOV	#STACK,SP
+	MOV	#MBAN,R0
+	JSR	PC,PUTS
+MENU:	MOV	#STACK,SP
+	MOV	#MPRM,R0
+	JSR	PC,PUTS
+GETC:	TSTB	@#RCSR
+	BPL	GETC
+	MOVB	@#RBUF,R2
+	BIC	#177600,R2
+	JSR	PC,PUTC		; echo
+	BIC	#40,R2		; upper case; digits become 20-23
+	MOV	R2,R0
+	SUB	#20,R0		; 0-3: boot that DU unit
+	CMP	R0,#3
+	BHI	NOTDU
+	JMP	@#DUBOOT
+NOTDU:	CLR	R0
+	CMP	R2,#'L
+	BNE	NOTDL
+	JMP	@#DLBOOT
+NOTDL:	CMP	R2,#'T
+	BEQ	RAMT
+	CMP	R2,#'O
+	BNE	MENU
+	HALT			; to ODT; P returns to the menu
+	BR	MENU
+
+PUTS:	MOVB	(R0)+,R2	; print string at R0
+	BEQ	PUTSX
+	JSR	PC,PUTC
+	BR	PUTS
+PUTSX:	RTS	PC
+
+PUTC:	TSTB	@#XCSR		; print character in R2
+	BPL	PUTC
+	MOVB	R2,@#XBUF
+	RTS	PC
+
+PUTO:	MOV	#6,R3		; print R1 in octal
+	CLR	R2
+	BR	PUTO1
+PUTO0:	CLR	R2
+	ASL	R1
+	ROL	R2
+	ASL	R1
+	ROL	R2
+PUTO1:	ASL	R1
+	ROL	R2
+	ADD	#60,R2
+	JSR	PC,PUTC
+	SOB	R3,PUTO0
+	RTS	PC
+;
+;	RAM test, 00020000-17757777. A dot per good pass, any key stops it.
+;	Halts on an error: R1 = block (PAR), R2 = address in window 140000,
+;	R3 = expected, R4 = actual.
+;
+RAMT:	MOV	#1000,SP
+	MOV	#RTERR,@#4
+	MOV	#RTERR,@#250
+	MOV	#77406,R0
+	MOV	R0,@#172300	; page 0: vectors
+	MOV	R0,@#172314	; page 6: test window
+	MOV	R0,@#172316	; page 7: I/O page and this ROM
+	CLR	@#172340
+	MOV	#177600,@#172356
+	MOV	#20,@#172516	; 22-bit addresses
+	MOV	#1,@#MMR0
+	CLR	R0
+	MOV	#200,R1		; fill
+RTF1:	MOV	R1,@#172354
+	MOV	#140000,R2
+RTF2:	MOV	R2,R3
+	ADD	R1,R3
+	MOV	R3,(R2)+
+	CMP	R2,#160000
+	BNE	RTF2
+	ADD	#200,R1
+	CMP	R1,#177600
+	BNE	RTF1
+RTP:	MOV	#200,R1		; check, then leave inverted
+RTV1:	MOV	R1,@#172354
+	MOV	#140000,R2
+RTV2:	MOV	R2,R3
+	ADD	R1,R3
+	XOR	R0,R3
+	MOV	(R2),R4
+	CMP	R4,R3
+	BNE	RTERR
+	COM	R4
+	MOV	R4,(R2)+
+	CMP	R2,#160000
+	BNE	RTV2
+	ADD	#200,R1
+	CMP	R1,#177600
+	BNE	RTV1
+	MOVB	#'.,@#XBUF
+	COM	R0
+	TSTB	@#RCSR
+	BPL	RTP
+	TSTB	@#RBUF
+RTX:	CLR	@#MMR0
+	BR	MENU1
+RTERR:	HALT
+	BR	RTX
+MENU1:	JMP	@#MENU
+
+MBAN:	.ascii	<15><12>"PDP-11/Hack V2-3TH"<0>
+MPRM:	.ascii	<15><12>"0-3=DU L=DL T=RAM O=ODT> "<0>
+	.even
+P1END:
+;-----------------------------------------------------------------------
+;	Page 2: bootstraps
+;-----------------------------------------------------------------------
+	.=173000
+DU0:	CLR	R0		; 173000G: boot DU0
+DUBOOT:	MOV	#MSCSR,R1
+	MOV	#DUGO,R3
+PROBE:	CLR	@#CCR		; common start: is the controller there?
+	MOV	#340,@#PSW
+	MOV	#STACK,SP
+	MOV	#NODEV,@#4
+	MOV	#340,@#6
+	TST	(R1)
+	JMP	(R3)
+
+DUGO:	CLR	(R1)+		; write IP: initialize; R1 -> SA
+	MOV	#4000,R5	; step 1 bit
+	MOV	#INITT,R3
+STEP:	CLR	R2
+	MOV	#TMO,R4
+STEP1:	TST	(R1)
+	BMI	DUERR		; controller reports an error
+	BIT	R5,(R1)
+	BNE	STEP2
+	SOB	R2,STEP1
+	SOB	R4,STEP1
+	BR	DUTMO
+STEP2:	MOV	(R3)+,(R1)	; send the next init word
+	ASL	R5
+	BPL	STEP		; until step 4 is done; R5 = 100000
+
+DUCMD:	CLR	R2		; clear packets and rings' area
+DUCLR:	CLR	(R2)+
+	CMP	R2,#COMM
+	BNE	DUCLR
+	MOV	R2,@#CPKT-4	; length (as in the M9312)
+	MOVB	(R3)+,@#CPKT+10	; opcode
+	MOVB	(R3)+,@#CPKT+15	; byte count, high byte
+	MOV	R0,@#CPKT+4	; unit
+	MOV	#RPKT,(R2)+	; response descriptor, owned by controller
+	MOV	R5,(R2)+
+	MOV	#CPKT,(R2)+	; command descriptor
+	MOV	R5,(R2)+
+	TST	-2(R1)		; read IP: start polling
+	CLR	R2
+	MOV	#TMO,R4
+DUW:	TST	@#COMM+2	; response ready?
+	BPL	DUDONE
+	TST	(R1)
+	BMI	DUERR
+	SOB	R2,DUW
+	SOB	R4,DUW
+DUTMO:	MOV	#MTMO,R0
+	BR	SHOWSA
+DUERR:	MOV	#MERR,R0
+SHOWSA:	MOV	(R1),R1
+	BR	FAIL
+DUDONE:	TSTB	@#RPKT+12	; MSCP status
+	BNE	DUSTS
+	TSTB	(R3)		; more commands?
+	BNE	DUCMD
+	CLR	-(R1)		; initialize the controller again
+RUN:	TST	@#0		; anything loaded?
+	BEQ	NOBOOT
+	CLR	PC		; start the boot block
+
+DUSTS:	MOV	@#RPKT+12,R1
+	MOV	#MSTS,R0
+	BR	FAIL
+NODEV:	MOV	#MNOD,R0	; bus timeout; R1 = CSR address
+	BR	FAIL
+NOBOOT:	MOV	#MNOB,R0
+FAIL:	JSR	PC,PUTS
+	JSR	PC,PUTO
+	JMP	@#MENU
+
+DLBOOT:	MOV	#RLCSR,R1
+	MOV	#DLGO,R3
+	BR	PROBE
+DLGO:	MOV	R0,R3
+	SWAB	R3		; unit in the high byte
+	CLR	R2
+	JSR	PC,DLCMD	; select, no-op
+	MOV	#13,4(R1)
+	MOV	#4,R2
+	JSR	PC,DLCMD	; reset, get status
+	MOV	#10,R2
+	JSR	PC,DLCMD	; read header
+	MOV	6(R1),R2
+	BIC	#77,R2
+	INC	R2
+	MOV	R2,4(R1)
+	MOV	#6,R2
+	JSR	PC,DLCMD	; seek to cylinder 0, head 0
+	CLR	2(R1)
+	CLR	4(R1)
+	MOV	#-1000,6(R1)	; 512. words
+	MOV	#14,R2
+	JSR	PC,DLCMD	; read
+	TST	(R1)
+	BMI	DUERR
+	BIC	#377,(R1)
+	BR	RUN
+
+DLCMD:	CLRB	R3		; issue command R2, wait for ready
+	BIS	R2,R3
+	MOV	R3,(R1)
+	CLR	R2
+	MOV	#TMO,R4
+DLW:	TSTB	(R1)
+	BMI	DLX
+	SOB	R2,DLW
+	SOB	R4,DLW
+	BR	DUTMO
+DLX:	RTS	PC
+
+INITT:	.word	100000,COMM,0,1	; ring size 1, no interrupts; go
+	.byte	11,0		; ONLINE
+	.byte	41,2		; READ, 512. bytes
+	.byte	0,0
+MTMO:	.ascii	" timeout "<0>
+MERR:	.ascii	" error "<0>
+MSTS:	.ascii	" status "<0>
+MNOD:	.ascii	" no device "<0>
+MNOB:	.ascii	" not bootable "<0>
+	.even
+P2END:
+	.end

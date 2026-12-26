@@ -1,0 +1,275 @@
+                              	.title	BOOT	Boot ROM for the PDP-11/Hack CPU V2-3TH
+                              ;
+                              ;	173000G		boot DU0 (MSCP controller at 172150)
+                              ;	165000G		menu
+                              ;
+                              ;	This DCJ11 powers up with cache bypass set (CCR = 001000). The CPLD
+                              ;	can't finish bypassed RAM reads, so every entry point clears the CCR
+                              ;	before anything uses RAM or the stack.
+                              ;
+                              ;	The MSCP and RL11 sequences follow the DEC M9312 boot PROMs. The
+                              ;	loaded boot block is entered at 0 with R0 = unit and R1 = CSR.
+                              ;
+                              CCR	= 177746		; cache control register
+                              PSW	= 177776
+                              RCSR	= 177560		; console
+                              RBUF	= 177562
+                              XCSR	= 177564
+                              XBUF	= 177566
+                              MSCSR	= 172150		; MSCP controller
+                              RLCSR	= 174400		; RL11 / RLV12 controller
+                              MMR0	= 177572
+                              STACK	= 157000
+                              TMO	= 144			; timeout, roughly 0.2 s per count
+                              
+                              RPKT	= 1004			; MSCP response packet
+                              CPKT	= 1070			; MSCP command packet
+                              COMM	= 2404			; MSCP rings (one entry each)
+                              
+                              	.asect
+                              ;-----------------------------------------------------------------------
+                              ;	Page 1: menu, console routines, RAM test
+                              ;-----------------------------------------------------------------------
+                              	.=165000
+165000  005037 177746         START:	CLR	@#CCR
+165004  012737 000340 177776  	MOV	#340,@#PSW
+165012  012706 157000         	MOV	#STACK,SP
+165016  012700 165504         	MOV	#MBAN,R0
+165022  004767 000116         	JSR	PC,PUTS
+165026  012706 157000         MENU:	MOV	#STACK,SP
+165032  012700 165531         	MOV	#MPRM,R0
+165036  004767 000102         	JSR	PC,PUTS
+165042  105737 177560         GETC:	TSTB	@#RCSR
+165046  100375                	BPL	GETC
+165050  113702 177562         	MOVB	@#RBUF,R2
+165054  042702 177600         	BIC	#177600,R2
+165060  004767 000074         	JSR	PC,PUTC		; echo
+165064  042702 000040         	BIC	#40,R2		; upper case; digits become 20-23
+165070  010200                	MOV	R2,R0
+165072  162700 000020         	SUB	#20,R0		; 0-3: boot that DU unit
+165076  020027 000003         	CMP	R0,#3
+165102  101002                	BHI	NOTDU
+165104  000137 173002         	JMP	@#DUBOOT
+165110  005000                NOTDU:	CLR	R0
+165112  020227 000114         	CMP	R2,#'L
+165116  001002                	BNE	NOTDL
+165120  000137 173314         	JMP	@#DLBOOT
+165124  020227 000124         NOTDL:	CMP	R2,#'T
+165130  001442                	BEQ	RAMT
+165132  020227 000117         	CMP	R2,#'O
+165136  001333                	BNE	MENU
+165140  000000                	HALT			; to ODT; P returns to the menu
+165142  000731                	BR	MENU
+                              
+165144  112002                PUTS:	MOVB	(R0)+,R2	; print string at R0
+165146  001403                	BEQ	PUTSX
+165150  004767 000004         	JSR	PC,PUTC
+165154  000773                	BR	PUTS
+165156  000207                PUTSX:	RTS	PC
+                              
+165160  105737 177564         PUTC:	TSTB	@#XCSR		; print character in R2
+165164  100375                	BPL	PUTC
+165166  110237 177566         	MOVB	R2,@#XBUF
+165172  000207                	RTS	PC
+                              
+165174  012703 000006         PUTO:	MOV	#6,R3		; print R1 in octal
+165200  005002                	CLR	R2
+165202  000405                	BR	PUTO1
+165204  005002                PUTO0:	CLR	R2
+165206  006301                	ASL	R1
+165210  006102                	ROL	R2
+165212  006301                	ASL	R1
+165214  006102                	ROL	R2
+165216  006301                PUTO1:	ASL	R1
+165220  006102                	ROL	R2
+165222  062702 000060         	ADD	#60,R2
+165226  004767 177726         	JSR	PC,PUTC
+165232  077314                	SOB	R3,PUTO0
+165234  000207                	RTS	PC
+                              ;
+                              ;	RAM test, 00020000-17757777. A dot per good pass, any key stops it.
+                              ;	Halts on an error: R1 = block (PAR), R2 = address in window 140000,
+                              ;	R3 = expected, R4 = actual.
+                              ;
+165236  012706 001000         RAMT:	MOV	#1000,SP
+165242  012737 165474 000004  	MOV	#RTERR,@#4
+165250  012737 165474 000250  	MOV	#RTERR,@#250
+165256  012700 077406         	MOV	#77406,R0
+165262  010037 172300         	MOV	R0,@#172300	; page 0: vectors
+165266  010037 172314         	MOV	R0,@#172314	; page 6: test window
+165272  010037 172316         	MOV	R0,@#172316	; page 7: I/O page and this ROM
+165276  005037 172340         	CLR	@#172340
+165302  012737 177600 172356  	MOV	#177600,@#172356
+165310  012737 000020 172516  	MOV	#20,@#172516	; 22-bit addresses
+165316  012737 000001 177572  	MOV	#1,@#MMR0
+165324  005000                	CLR	R0
+165326  012701 000200         	MOV	#200,R1		; fill
+165332  010137 172354         RTF1:	MOV	R1,@#172354
+165336  012702 140000         	MOV	#140000,R2
+165342  010203                RTF2:	MOV	R2,R3
+165344  060103                	ADD	R1,R3
+165346  010322                	MOV	R3,(R2)+
+165350  020227 160000         	CMP	R2,#160000
+165354  001372                	BNE	RTF2
+165356  062701 000200         	ADD	#200,R1
+165362  020127 177600         	CMP	R1,#177600
+165366  001361                	BNE	RTF1
+165370  012701 000200         RTP:	MOV	#200,R1		; check, then leave inverted
+165374  010137 172354         RTV1:	MOV	R1,@#172354
+165400  012702 140000         	MOV	#140000,R2
+165404  010203                RTV2:	MOV	R2,R3
+165406  060103                	ADD	R1,R3
+165410  074003                	XOR	R0,R3
+165412  011204                	MOV	(R2),R4
+165414  020403                	CMP	R4,R3
+165416  001026                	BNE	RTERR
+165420  005104                	COM	R4
+165422  010422                	MOV	R4,(R2)+
+165424  020227 160000         	CMP	R2,#160000
+165430  001365                	BNE	RTV2
+165432  062701 000200         	ADD	#200,R1
+165436  020127 177600         	CMP	R1,#177600
+165442  001354                	BNE	RTV1
+165444  112737 000056 177566  	MOVB	#'.,@#XBUF
+165452  005100                	COM	R0
+165454  105737 177560         	TSTB	@#RCSR
+165460  100343                	BPL	RTP
+165462  105737 177562         	TSTB	@#RBUF
+165466  005037 177572         RTX:	CLR	@#MMR0
+165472  000402                	BR	MENU1
+165474  000000                RTERR:	HALT
+165476  000773                	BR	RTX
+165500  000137 165026         MENU1:	JMP	@#MENU
+                              
+165504                        MBAN:	.ascii	<15><12>"PDP-11/Hack V2-3TH"<0>
+165531                        MPRM:	.ascii	<15><12>"0-3=DU L=DL T=RAM O=ODT> "<0>
+165565                        	.even
+                              P1END:
+                              ;-----------------------------------------------------------------------
+                              ;	Page 2: bootstraps
+                              ;-----------------------------------------------------------------------
+                              	.=173000
+173000  005000                DU0:	CLR	R0		; 173000G: boot DU0
+173002  012701 172150         DUBOOT:	MOV	#MSCSR,R1
+173006  012703 173050         	MOV	#DUGO,R3
+173012  005037 177746         PROBE:	CLR	@#CCR		; common start: is the controller there?
+173016  012737 000340 177776  	MOV	#340,@#PSW
+173024  012706 157000         	MOV	#STACK,SP
+173030  012737 173266 000004  	MOV	#NODEV,@#4
+173036  012737 000340 000006  	MOV	#340,@#6
+173044  005711                	TST	(R1)
+173046  000113                	JMP	(R3)
+                              
+173050  005021                DUGO:	CLR	(R1)+		; write IP: initialize; R1 -> SA
+173052  012705 004000         	MOV	#4000,R5	; step 1 bit
+173056  012703 173504         	MOV	#INITT,R3
+173062  005002                STEP:	CLR	R2
+173064  012704 000144         	MOV	#TMO,R4
+173070  005711                STEP1:	TST	(R1)
+173072  100452                	BMI	DUERR		; controller reports an error
+173074  030511                	BIT	R5,(R1)
+173076  001003                	BNE	STEP2
+173100  077205                	SOB	R2,STEP1
+173102  077406                	SOB	R4,STEP1
+173104  000442                	BR	DUTMO
+173106  012311                STEP2:	MOV	(R3)+,(R1)	; send the next init word
+173110  006305                	ASL	R5
+173112  100363                	BPL	STEP		; until step 4 is done; R5 = 100000
+                              
+173114  005002                DUCMD:	CLR	R2		; clear packets and rings' area
+173116  005022                DUCLR:	CLR	(R2)+
+173120  020227 002404         	CMP	R2,#COMM
+173124  001374                	BNE	DUCLR
+173126  010237 001064         	MOV	R2,@#CPKT-4	; length (as in the M9312)
+173132  112337 001100         	MOVB	(R3)+,@#CPKT+10	; opcode
+173136  112337 001105         	MOVB	(R3)+,@#CPKT+15	; byte count, high byte
+173142  010037 001074         	MOV	R0,@#CPKT+4	; unit
+173146  012722 001004         	MOV	#RPKT,(R2)+	; response descriptor, owned by controller
+173152  010522                	MOV	R5,(R2)+
+173154  012722 001070         	MOV	#CPKT,(R2)+	; command descriptor
+173160  010522                	MOV	R5,(R2)+
+173162  005761 177776         	TST	-2(R1)		; read IP: start polling
+173166  005002                	CLR	R2
+173170  012704 000144         	MOV	#TMO,R4
+173174  005737 002406         DUW:	TST	@#COMM+2	; response ready?
+173200  100013                	BPL	DUDONE
+173202  005711                	TST	(R1)
+173204  100405                	BMI	DUERR
+173206  077206                	SOB	R2,DUW
+173210  077407                	SOB	R4,DUW
+173212  012700 173522         DUTMO:	MOV	#MTMO,R0
+173216  000402                	BR	SHOWSA
+173220  012700 173534         DUERR:	MOV	#MERR,R0
+173224  011101                SHOWSA:	MOV	(R1),R1
+173226  000424                	BR	FAIL
+173230  105737 001016         DUDONE:	TSTB	@#RPKT+12	; MSCP status
+173234  001007                	BNE	DUSTS
+173236  105713                	TSTB	(R3)		; more commands?
+173240  001325                	BNE	DUCMD
+173242  005041                	CLR	-(R1)		; initialize the controller again
+173244  005737 000000         RUN:	TST	@#0		; anything loaded?
+173250  001411                	BEQ	NOBOOT
+173252  005007                	CLR	PC		; start the boot block
+                              
+173254  013701 001016         DUSTS:	MOV	@#RPKT+12,R1
+173260  012700 173544         	MOV	#MSTS,R0
+173264  000405                	BR	FAIL
+173266  012700 173555         NODEV:	MOV	#MNOD,R0	; bus timeout; R1 = CSR address
+173272  000402                	BR	FAIL
+173274  012700 173571         NOBOOT:	MOV	#MNOB,R0
+173300  004767 171640         FAIL:	JSR	PC,PUTS
+173304  004767 171664         	JSR	PC,PUTO
+173310  000137 165026         	JMP	@#MENU
+                              
+173314  012701 174400         DLBOOT:	MOV	#RLCSR,R1
+173320  012703 173326         	MOV	#DLGO,R3
+173324  000632                	BR	PROBE
+173326  010003                DLGO:	MOV	R0,R3
+173330  000303                	SWAB	R3		; unit in the high byte
+173332  005002                	CLR	R2
+173334  004767 000114         	JSR	PC,DLCMD	; select, no-op
+173340  012761 000013 000004  	MOV	#13,4(R1)
+173346  012702 000004         	MOV	#4,R2
+173352  004767 000076         	JSR	PC,DLCMD	; reset, get status
+173356  012702 000010         	MOV	#10,R2
+173362  004767 000066         	JSR	PC,DLCMD	; read header
+173366  016102 000006         	MOV	6(R1),R2
+173372  042702 000077         	BIC	#77,R2
+173376  005202                	INC	R2
+173400  010261 000004         	MOV	R2,4(R1)
+173404  012702 000006         	MOV	#6,R2
+173410  004767 000040         	JSR	PC,DLCMD	; seek to cylinder 0, head 0
+173414  005061 000002         	CLR	2(R1)
+173420  005061 000004         	CLR	4(R1)
+173424  012761 177000 000006  	MOV	#-1000,6(R1)	; 512. words
+173432  012702 000014         	MOV	#14,R2
+173436  004767 000012         	JSR	PC,DLCMD	; read
+173442  005711                	TST	(R1)
+173444  100665                	BMI	DUERR
+173446  042711 000377         	BIC	#377,(R1)
+173452  000674                	BR	RUN
+                              
+173454  105003                DLCMD:	CLRB	R3		; issue command R2, wait for ready
+173456  050203                	BIS	R2,R3
+173460  010311                	MOV	R3,(R1)
+173462  005002                	CLR	R2
+173464  012704 000144         	MOV	#TMO,R4
+173470  105711                DLW:	TSTB	(R1)
+173472  100403                	BMI	DLX
+173474  077203                	SOB	R2,DLW
+173476  077404                	SOB	R4,DLW
+173500  000644                	BR	DUTMO
+173502  000207                DLX:	RTS	PC
+                              
+173504  100000 002404 000000 000001 INITT:	.word	100000,COMM,0,1	; ring size 1, no interrupts; go
+173514                        	.byte	11,0		; ONLINE
+173516                        	.byte	41,2		; READ, 512. bytes
+173520                        	.byte	0,0
+173522                        MTMO:	.ascii	" timeout "<0>
+173534                        MERR:	.ascii	" error "<0>
+173544                        MSTS:	.ascii	" status "<0>
+173555                        MNOD:	.ascii	" no device "<0>
+173571                        MNOB:	.ascii	" not bootable "<0>
+                              	.even
+                              P2END:
+                              	.end

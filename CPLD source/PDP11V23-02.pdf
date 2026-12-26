@@ -1,0 +1,487 @@
+{COMPONENT C:\USERS\DANWE\CODE\PDP-11-CPU-V2-3-TH\CPLD SOURCE\PDP11V23-02.SYM
+
+ {ENVIRONMENT
+  {PDIFvrev 3.00}
+  {Program "CUPL(WM) Version 5.0a"}
+  {DBtype "Schematic"}
+  {DBvrev 1.01}
+  {DBtime "Sun Nov 29 16:38:20 2026 "}
+  {DBunit "MIL"}
+  {DBgrid 10}
+  {Lyrstr "WIRES" 1 "BUS" 1 "GATE" 2 "IEEE" 2 "PINFUN" 3 "PINNUM" 1 
+          "PINNAM" 6 "PINCON" 4 "REFDES" 2 "ATTR" 6 "SDOT" 1 
+          "DEVICE" 5 "OUTLIN" 5 "ATTR2" 6 "NOTES" 6 "NETNAM" 4 
+          "CMPNAM" 5 "BORDER" 5}
+ }
+
+ {USER
+  {VIEW
+   {Mode SYMB}
+   {Nlst OPEN}
+   {Vw 0 0 2}
+   {Lv 12 2 2 2 0 0 2 2 2 2 0 0 2 1 2 0 0 0 0}
+   {Gs 10 10}
+  }
+ }
+
+ {DISPLAY
+  [Ly "PINNUM"]
+  [Ls "SOLID"][Wd 0]
+  [Ts 15][Tj "LC"][Tr 0][Tm "N"]
+ }
+
+ {SYMBOL
+  {PIN_DEF
+   [Ly "PINCON"]
+   {P CLK {Pt "INPUT"}{Lq 0}{Ploc 100 480}}
+   {P STRB' {Pt "INPUT"}{Lq 0}{Ploc 100 440}}
+   {P ALE' {Pt "INPUT"}{Lq 0}{Ploc 100 420}}
+   {P SCTL' {Pt "INPUT"}{Lq 0}{Ploc 100 400}}
+   {P INIT {Pt "INPUT"}{Lq 0}{Ploc 100 380}}
+   {P ODT {Pt "INPUT"}{Lq 0}{Ploc 100 360}}
+   {P EVENT {Pt "INPUT"}{Lq 0}{Ploc 100 340}}
+   {P BDMGO' {Pt "INPUT"}{Lq 0}{Ploc 100 320}}
+   {P BUFCTL' {Pt "INPUT"}{Lq 0}{Ploc 100 300}}
+   {P AIO0 {Pt "INPUT"}{Lq 0}{Ploc 100 280}}
+   {P AIO1 {Pt "INPUT"}{Lq 0}{Ploc 100 260}}
+   {P AIO2 {Pt "INPUT"}{Lq 0}{Ploc 100 240}}
+   {P AIO3 {Pt "INPUT"}{Lq 0}{Ploc 100 220}}
+   {P BPOK {Pt "INPUT"}{Lq 0}{Ploc 100 200}}
+   {P MAP' {Pt "INPUT"}{Lq 0}{Ploc 100 180}}
+   {P CLOCK' {Pt "INPUT"}{Lq 0}{Ploc 100 160}}
+   {P RCVIRQA {Pt "INPUT"}{Lq 0}{Ploc 100 140}}
+   {P XMTIRQA {Pt "INPUT"}{Lq 0}{Ploc 100 120}}
+   {P RCVIRQC {Pt "INPUT"}{Lq 0}{Ploc 100 100}}
+   {P BSACK' {Pt "INPUT"}{Lq 0}{Ploc 100 80}}
+   {P BS0 {Pt "INPUT"}{Lq 0}{Ploc 100 60}}
+   {P BS1 {Pt "INPUT"}{Lq 0}{Ploc 100 40}}
+   {P XMTIRQC {Pt "INPUT"}{Lq 0}{Ploc 100 20}}
+   {P CONT' {Pt "I/O"}{Lq 0}{Ploc 330 20}}
+   {P DALOE {Pt "I/O"}{Lq 0}{Ploc 330 40}}
+   {P BBS7' {Pt "I/O"}{Lq 0}{Ploc 330 60}}
+   {P DV {Pt "I/O"}{Lq 0}{Ploc 330 80}}
+   {P SAB {Pt "I/O"}{Lq 0}{Ploc 330 100}}
+   {P TOYCE' {Pt "I/O"}{Lq 0}{Ploc 330 120}}
+   {P ABORT' {Pt "I/O"}{Lq 0}{Ploc 330 140}}
+   {P OEDAL' {Pt "I/O"}{Lq 0}{Ploc 330 160}}
+   {P OEBUS {Pt "I/O"}{Lq 0}{Ploc 330 180}}
+   {P MEMCE {Pt "I/O"}{Lq 0}{Ploc 330 200}}
+   {P BDIN' {Pt "I/O"}{Lq 0}{Ploc 330 220}}
+   {P BDOUT' {Pt "I/O"}{Lq 0}{Ploc 330 240}}
+   {P DAL6 {Pt "I/O"}{Lq 0}{Ploc 330 260}}
+   {P LB' {Pt "I/O"}{Lq 0}{Ploc 330 280}}
+   {P UB' {Pt "I/O"}{Lq 0}{Ploc 330 300}}
+   {P DAL7 {Pt "I/O"}{Lq 0}{Ploc 330 320}}
+   {P DAL4 {Pt "I/O"}{Lq 0}{Ploc 330 340}}
+   {P DAL0 {Pt "I/O"}{Lq 0}{Ploc 330 360}}
+   {P WE' {Pt "I/O"}{Lq 0}{Ploc 330 380}}
+   {P ONBIRQ' {Pt "I/O"}{Lq 0}{Ploc 330 400}}
+   {P DAL1 {Pt "I/O"}{Lq 0}{Ploc 330 420}}
+   {P BWTBT' {Pt "I/O"}{Lq 0}{Ploc 330 440}}
+   {P ROM' {Pt "I/O"}{Lq 0}{Ploc 330 460}}
+   {P CON' {Pt "I/O"}{Lq 0}{Ploc 330 480}}
+   {P SLU' {Pt "I/O"}{Lq 0}{Ploc 330 500}}
+   {P DAL11 {Pt "I/O"}{Lq 0}{Ploc 330 520}}
+   {P OEX' {Pt "I/O"}{Lq 0}{Ploc 330 540}}
+   {P BRPLY' {Pt "I/O"}{Lq 0}{Ploc 330 560}}
+   {P BIAKO' {Pt "I/O"}{Lq 0}{Ploc 330 580}}
+   {P LE {Pt "I/O"}{Lq 0}{Ploc 330 600}}
+   {P OE' {Pt "I/O"}{Lq 0}{Ploc 330 620}}
+   {P DAL5 {Pt "I/O"}{Lq 0}{Ploc 330 640}}
+   {P DAL2 {Pt "I/O"}{Lq 0}{Ploc 330 660}}
+   {P BSYNC' {Pt "I/O"}{Lq 0}{Ploc 330 680}}
+   {P DAL3 {Pt "I/O"}{Lq 0}{Ploc 330 700}}
+   {P DAL8 {Pt "I/O"}{Lq 0}{Ploc 330 720}}
+   {P DAL9 {Pt "I/O"}{Lq 0}{Ploc 330 740}}
+   {P DAL12 {Pt "I/O"}{Lq 0}{Ploc 330 760}}
+   {P DAL10 {Pt "I/O"}{Lq 0}{Ploc 330 780}}
+  }
+
+  {PKG
+   [Ly "REFDES"]
+   [Ts 25][Tj "CB"][Tr 0][Tm "N"]
+   {Rdl 215 810}
+
+   [Ly "PINNUM"]
+   [Ts 15][Tj "RC"]
+   {Pnl 120 490}
+   [Ts 15][Tj "RC"]
+   {Pnl 120 450}
+   {Pnl 120 430}
+   {Pnl 120 410}
+   {Pnl 120 390}
+   {Pnl 120 370}
+   {Pnl 120 350}
+   {Pnl 120 330}
+   {Pnl 120 310}
+   {Pnl 120 290}
+   {Pnl 120 270}
+   {Pnl 120 250}
+   {Pnl 120 230}
+   {Pnl 120 210}
+   {Pnl 120 190}
+   {Pnl 120 170}
+   {Pnl 120 150}
+   {Pnl 120 130}
+   {Pnl 120 110}
+   {Pnl 120 90}
+   {Pnl 120 70}
+   {Pnl 120 50}
+   {Pnl 120 30}
+   [Ts 15][Tj "LC"]
+   {Pnl 310 30}
+   {Pnl 310 50}
+   {Pnl 310 70}
+   {Pnl 310 90}
+   {Pnl 310 110}
+   {Pnl 310 130}
+   {Pnl 310 150}
+   {Pnl 310 170}
+   {Pnl 310 190}
+   {Pnl 310 210}
+   {Pnl 310 230}
+   {Pnl 310 250}
+   {Pnl 310 270}
+   {Pnl 310 290}
+   {Pnl 310 310}
+   {Pnl 310 330}
+   {Pnl 310 350}
+   {Pnl 310 370}
+   {Pnl 310 390}
+   {Pnl 310 410}
+   {Pnl 310 430}
+   {Pnl 310 450}
+   {Pnl 310 470}
+   {Pnl 310 490}
+   {Pnl 310 510}
+   {Pnl 310 530}
+   {Pnl 310 550}
+   {Pnl 310 570}
+   {Pnl 310 590}
+   {Pnl 310 610}
+   {Pnl 310 630}
+   {Pnl 310 650}
+   {Pnl 310 670}
+   {Pnl 310 690}
+   {Pnl 310 710}
+   {Pnl 310 730}
+   {Pnl 310 750}
+   {Pnl 310 770}
+   {Pnl 310 790}
+
+   {Sd A 83 1 2 5 17 18 50 51 54 63 64 65 67 68 69 70 73 74 75 76 77 79 81 4 6 8 9 10 11 12 15 16 20 21 22 24 25 27 28 29 30 31 33 34 35 36 37 39 40 41 44 45 46 48 49 52 55 56 57 58 60 61}
+  }
+
+  {PIC
+   [Ly "GATE"]
+   [Ts 15][Tj "LC"][Tr 0][Tm "N"]
+   {R 130 800 300 0}
+   {L 130 480 100 480}
+   {L 130 490 140 480 130 470}
+   {L 120 440 100 440}
+   {C 125 440 5}
+   {L 120 420 100 420}
+   {C 125 420 5}
+   {L 120 400 100 400}
+   {C 125 400 5}
+   {L 130 380 100 380}
+   {L 130 360 100 360}
+   {L 130 340 100 340}
+   {L 120 320 100 320}
+   {C 125 320 5}
+   {L 120 300 100 300}
+   {C 125 300 5}
+   {L 130 280 100 280}
+   {L 130 260 100 260}
+   {L 130 240 100 240}
+   {L 130 220 100 220}
+   {L 130 200 100 200}
+   {L 120 180 100 180}
+   {C 125 180 5}
+   {L 120 160 100 160}
+   {C 125 160 5}
+   {L 130 140 100 140}
+   {L 130 120 100 120}
+   {L 130 100 100 100}
+   {L 120 80 100 80}
+   {C 125 80 5}
+   {L 130 60 100 60}
+   {L 130 40 100 40}
+   {L 130 20 100 20}
+   {C 305 20 5}
+   {L 310 20 330 20}
+   {L 300 40 330 40}
+   {C 305 60 5}
+   {L 310 60 330 60}
+   {L 300 80 330 80}
+   {L 300 100 330 100}
+   {C 305 120 5}
+   {L 310 120 330 120}
+   {C 305 140 5}
+   {L 310 140 330 140}
+   {C 305 160 5}
+   {L 310 160 330 160}
+   {L 300 180 330 180}
+   {L 300 200 330 200}
+   {C 305 220 5}
+   {L 310 220 330 220}
+   {C 305 240 5}
+   {L 310 240 330 240}
+   {L 300 260 330 260}
+   {C 305 280 5}
+   {L 310 280 330 280}
+   {C 305 300 5}
+   {L 310 300 330 300}
+   {L 300 320 330 320}
+   {L 300 340 330 340}
+   {L 300 360 330 360}
+   {C 305 380 5}
+   {L 310 380 330 380}
+   {C 305 400 5}
+   {L 310 400 330 400}
+   {L 300 420 330 420}
+   {C 305 440 5}
+   {L 310 440 330 440}
+   {C 305 460 5}
+   {L 310 460 330 460}
+   {C 305 480 5}
+   {L 310 480 330 480}
+   {C 305 500 5}
+   {L 310 500 330 500}
+   {L 300 520 330 520}
+   {C 305 540 5}
+   {L 310 540 330 540}
+   {C 305 560 5}
+   {L 310 560 330 560}
+   {C 305 580 5}
+   {L 310 580 330 580}
+   {L 300 600 330 600}
+   {C 305 620 5}
+   {L 310 620 330 620}
+   {L 300 640 330 640}
+   {L 300 660 330 660}
+   {C 305 680 5}
+   {L 310 680 330 680}
+   {L 300 700 330 700}
+   {L 300 720 330 720}
+   {L 300 740 330 740}
+   {L 300 760 330 760}
+   {L 300 780 330 780}
+   [Ly "PINNAM"]
+   [Tj "LC"]
+   {T "CLK" 140 480}
+   {T "STRB'" 140 440}
+   {T "ALE'" 140 420}
+   {T "SCTL'" 140 400}
+   {T "INIT" 140 380}
+   {T "ODT" 140 360}
+   {T "EVENT" 140 340}
+   {T "BDMGO'" 140 320}
+   {T "BUFCTL'" 140 300}
+   {T "AIO0" 140 280}
+   {T "AIO1" 140 260}
+   {T "AIO2" 140 240}
+   {T "AIO3" 140 220}
+   {T "BPOK" 140 200}
+   {T "MAP'" 140 180}
+   {T "CLOCK'" 140 160}
+   {T "RCVIRQA" 140 140}
+   {T "XMTIRQA" 140 120}
+   {T "RCVIRQC" 140 100}
+   {T "BSACK'" 140 80}
+   {T "BS0" 140 60}
+   {T "BS1" 140 40}
+   {T "XMTIRQC" 140 20}
+   [Tj "RC"]
+   {T "CONT'" 290 20}
+   {T "DALOE" 290 40}
+   {T "BBS7'" 290 60}
+   {T "DV" 290 80}
+   {T "SAB" 290 100}
+   {T "TOYCE'" 290 120}
+   {T "ABORT'" 290 140}
+   {T "OEDAL'" 290 160}
+   {T "OEBUS" 290 180}
+   {T "MEMCE" 290 200}
+   {T "BDIN'" 290 220}
+   {T "BDOUT'" 290 240}
+   {T "DAL6" 290 260}
+   {T "LB'" 290 280}
+   {T "UB'" 290 300}
+   {T "DAL7" 290 320}
+   {T "DAL4" 290 340}
+   {T "DAL0" 290 360}
+   {T "WE'" 290 380}
+   {T "ONBIRQ'" 290 400}
+   {T "DAL1" 290 420}
+   {T "BWTBT'" 290 440}
+   {T "ROM'" 290 460}
+   {T "CON'" 290 480}
+   {T "SLU'" 290 500}
+   {T "DAL11" 290 520}
+   {T "OEX'" 290 540}
+   {T "BRPLY'" 290 560}
+   {T "BIAKO'" 290 580}
+   {T "LE" 290 600}
+   {T "OE'" 290 620}
+   {T "DAL5" 290 640}
+   {T "DAL2" 290 660}
+   {T "BSYNC'" 290 680}
+   {T "DAL3" 290 700}
+   {T "DAL8" 290 720}
+   {T "DAL9" 290 740}
+   {T "DAL12" 290 760}
+   {T "DAL10" 290 780}
+   [Ly "DEVICE"]
+   [Tj "CT"]
+   {T "F1508ISPPLCC84" 215 -10}
+  }
+
+  {ATR
+   {IN
+    {Org 100 20}
+    {Ty 255}
+   }
+   {EX
+    [Ly "ATTR2"]
+    [Ts 12][Tj "CT"][Tr 0][Tm "N"]
+    {At PLD C:\USERS\DANWE\CODE\PDP-11-CPU-V2-3-TH\CPLD SOURCE\PDP11V23-02 215 800}
+   }
+  }
+ }
+
+ {DETAIL
+  {ANNOTATE
+  }
+
+  {NET_DEF
+   {N CLK
+   }
+   {N STRB'
+   }
+   {N ALE'
+   }
+   {N SCTL'
+   }
+   {N INIT
+   }
+   {N ODT
+   }
+   {N EVENT
+   }
+   {N BDMGO'
+   }
+   {N BUFCTL'
+   }
+   {N AIO0
+   }
+   {N AIO1
+   }
+   {N AIO2
+   }
+   {N AIO3
+   }
+   {N BPOK
+   }
+   {N MAP'
+   }
+   {N CLOCK'
+   }
+   {N RCVIRQA
+   }
+   {N XMTIRQA
+   }
+   {N RCVIRQC
+   }
+   {N BSACK'
+   }
+   {N BS0
+   }
+   {N BS1
+   }
+   {N XMTIRQC
+   }
+   {N CONT'
+   }
+   {N DALOE
+   }
+   {N BBS7'
+   }
+   {N DV
+   }
+   {N SAB
+   }
+   {N TOYCE'
+   }
+   {N ABORT'
+   }
+   {N OEDAL'
+   }
+   {N OEBUS
+   }
+   {N MEMCE
+   }
+   {N BDIN'
+   }
+   {N BDOUT'
+   }
+   {N DAL6
+   }
+   {N LB'
+   }
+   {N UB'
+   }
+   {N DAL7
+   }
+   {N DAL4
+   }
+   {N DAL0
+   }
+   {N WE'
+   }
+   {N ONBIRQ'
+   }
+   {N DAL1
+   }
+   {N BWTBT'
+   }
+   {N ROM'
+   }
+   {N CON'
+   }
+   {N SLU'
+   }
+   {N DAL11
+   }
+   {N OEX'
+   }
+   {N BRPLY'
+   }
+   {N BIAKO'
+   }
+   {N LE
+   }
+   {N OE'
+   }
+   {N DAL5
+   }
+   {N DAL2
+   }
+   {N BSYNC'
+   }
+   {N DAL3
+   }
+   {N DAL8
+   }
+   {N DAL9
+   }
+   {N DAL12
+   }
+   {N DAL10
+   }
+  }
+
+  {SUBCOMP
+  }
+ }
+}

@@ -1,0 +1,455 @@
+# PDP11PC — PDP-11/Hack Mainboard in PC Form Factor
+
+A through-hole, hand-solderable PDP-11 mainboard in the microATX size (244 × 244 mm). It puts the DCJ11-based [Modular PDP-11/Hack CPU V2-3TH](https://github.com/danwerner21/PDP-11-CPU-V2-3-TH) and a five-slot [QBUS64 backplane](https://github.com/danwerner21/QBUS64-TH) on one board, powered by a PC ATX supply.
+
+> **Status:** the PCB is still being laid out, and no board has been built. The test results in this readme come from the CPU V2-3TH, which has the same CPU circuit and CPLD.
+
+## Attribution
+
+This board is derived from the **PDP-11/Hack CPU board V2-3, designed by Peter Schranz (cbscpe)**. The architecture, the DCJ11 interface, the bus interface, the on-board I/O design, and the CPLD logic (`PDP11V23-01.PLD`) are his work. All credit for the original design belongs to him.
+
+The through-hole revision (V2-3TH) and this mainboard were made by **Dan Werner**. The through-hole revision changes the packaging and component selection and makes the CPLD changes needed to fit a through-hole package. The CPU's function is unchanged.
+
+The CPLD design file is licensed under the **GNU General Public License v3.0 or later**, as stated in the original source (Copyright (C) 2026 Peter Schranz). The modified file (`PDP11V23-02.PLD`) keeps the original copyright notice and license, and its header records the changes made. See `LICENSE` for the full GPL text.
+
+> If you use or adapt this design, please keep this attribution and credit Peter Schranz's original PDP-11/Hack project.
+
+## Features
+
+- **CPU:** DEC DCJ11 (PDP-11 instruction set, 22-bit addressing)
+- **Memory:** 4 MB static RAM (8 × AS6C4008, 512K × 8)
+- **Boot ROM:** 2 × 28C64 EEPROM (16 KB), write-enable controlled by software
+- **Serial:** two DLV11-compatible serial lines (2 × DC319), console and SLU
+- **Line time clock:** KW11-L compatible, 50/60 Hz selectable
+- **Time-of-year clock:** DS1315 with battery backup (the board identifies itself as an 11/93 when the TOY clock is fitted)
+- **Power-up configuration and maintenance registers**
+- **Glue logic:** one Atmel/Microchip ATF1508AS CPLD (PLCC-84, socketed, JTAG-programmable)
+- **Bus:** five QBUS64 slots (DIN 41612), including DMA and interrupts
+- **Power:** 20-pin ATX connector, with a soft power switch
+- **Through-hole only:** every part can be hand-soldered
+
+## Changes from the CPU V2-3TH
+
+| Area | CPU V2-3TH | PDP11PC |
+|---|---|---|
+| Form factor | Card for the QBUS64 backplane | microATX mainboard |
+| Bus | One card connector | Five slots, SLOT0 to SLOT4 |
+| 5 V supply | From the backplane | ATX supply |
+| 3.3 V bus termination supply | LM1117T-3.3 regulator | ATX supply |
+| Power switch | None | SW1 or a case switch on P12 (74HCT14 and 74LS74, run from the ATX 5 V standby) |
+| U17 (baud clock ÷8) | Wrong footprint on the V1.0 PCB (marked v1.1.0), corrected on V1.1 | Correct 14-pin footprint |
+
+The CPLD file, the boot ROM and the I/O map are the same. **Many reference designators have changed**, so don't use the CPU V2-3TH parts list or schematic for this board.
+
+## Changes from the original V2-3 to the V2-3TH
+
+| Area | Original V2-3 | V2-3TH |
+|---|---|---|
+| CPLD | ATF1508AS TQFP-100 | ATF1508AS PLCC-84 in a socket (pin count reduced from 78 to 62, see below) |
+| RAM | 2 × CY62167GN (TSOP/BGA), battery-backed | 8 × AS6C4008 (DIP-32), **not battery-backed** |
+| RAM decode | In CPLD (CEL/CEU) | 74HCT138 bank decoder + 2 × 74LS32 byte-lane enables; CPLD provides a single MEMCE |
+| Reset / supervisor | MAX807 (SOIC) | DS1233-5 (TO-92) |
+| 3.3 V regulator | LM1117 (SOT-223) | LM1117T-3.3 (TO-220); not used on this mainboard |
+| RTC | DS1315S (SOIC) | DS1315 (DIP-16) |
+| Oscillator | SMD oscillator | Universal 14/8-pin DIP oscillator footprint |
+| Passives | SMD | Through-hole |
+
+### CPLD pin reduction
+
+The PLCC-84 package has 64 usable I/O pins with JTAG enabled, but the original design used 78. These functions moved out of the CPLD into small standard logic chips, or were dropped because the RAM is no longer battery-backed:
+
+| Removed from CPLD | Now handled by |
+|---|---|
+| HALT / BRKIRQC | Jumper J2 (DC319 break → HALT, or HALT held low) |
+| IRQ1 = BIRQ5 | 74HCT00 gate |
+| IRQ0 (BIRQ4 + on-board) | 74HCT00 gate: IRQ0 = NAND(/ONBIRQ, /BIRQ4) |
+| /BINIT | 2 × 74LS38 open-collector gates in parallel, driven by INIT |
+| TOYD | DS1315 D/Q connected directly to DAL8 |
+| DAL13–15 | 74LS126 drives zeros when DALOE is active |
+| BA21 / DAL21 | A21 latched in spare bits of the address latches; BA21 driven by a 74LS126 gate |
+| CEL / CEU | Single MEMCE + external 74HCT138 decoder |
+| MISS | Not needed with 4 MB fitted; pulled up |
+| PWRF / PFO / BATTOK | Power-fail and battery-backed restart removed; PWRF pulled up |
+
+The CPLD logic is unchanged apart from these changes and one fix: CONT is now asserted for memory writes and read-modify-write cycles across the full 4 MB (in the original Rev 02 file, accesses above 2 MB timed out).
+
+## I/O map
+
+| Device | Address (octal) | Vector |
+|---|---|---|
+| Console (DC319) | 177560–177566 | 060 / 064 |
+| Serial line unit (DC319) | 176500–176506 | 300 / 304 |
+| Line time clock (KW11-L) | 177546 | 100 |
+| Time-of-year clock (DS1315) | 177526 | — |
+| Maintenance register | 177750 | — |
+| Boot ROM | 173000–173777, 165000–165777 | — |
+
+At power-up the board starts in console ODT (power-up mode 01). The boot ROM is started from there: see "Bring-up and checkout".
+
+## Jumpers and headers
+
+| Ref | Function |
+|---|---|
+| J2 | HALT source: 2–3 = DC319 BREAK halts the CPU; 1–2 = HALT disabled (held low) |
+| JP8 | Case reset switch: connect a normally-open switch (parallel to SW3) |
+| SW3 | On-board reset button |
+| SW1 | On-board power button: press once for on, again for off |
+| P12 | Case power switch: connect a normally-open switch (parallel to SW1) |
+| P11 | 20-pin ATX power connector |
+| JP7 | Connects the TOY clock battery to the bus VBAT line |
+| JP2 | Line-clock source for the CPLD: on-board LTC or bus BEVENT |
+| JP6 | Line-clock frequency: 50 Hz or 60 Hz |
+| JP3 / JP4 | +5 V on the serial header for the SLU / console |
+| J10 / J11 | Baud rate selection for the console / SLU |
+| J3 | CPLD JTAG programming header (10-pin) |
+
+## Slots and bus grants
+
+The CPU is on the mainboard, so don't plug a CPU card into a slot. Put the first card in **SLOT0**, at the edge of the board, and fill the slots in order with **no gaps**. The bus grants pass through each card in turn, so a card beyond an empty slot can't use DMA or interrupts.
+
+| From | To | DMA grant | Interrupt grant |
+|---|---|---|---|
+| CPU | SLOT0 | A12 | C11 |
+| Each slot | The next slot | A17 → A12 | C16 → C11 |
+| SLOT4 | Not connected | A17 | C16 |
+
+- **Interrupt priority:** the on-board serial lines come first, then the slots in order. BIRQ4 and BIRQ5 are supported; BIRQ6 is not connected to the CPU. A card on BIRQ5 should be closer to SLOT0 than cards on BIRQ4.
+- **Slot power:** the slots carry +5 V only. The ATX +12 V, −12 V and −5 V supplies are not used.
+- **Backplane instructions in other readmes:** SLOT0 takes the place of backplane slot U10. This board has no equivalent of the backplane's JP3 and JP4. Its own JP3 and JP4 are for serial port power.
+
+## Building
+
+### Notes on parts
+
+- **DS1233:** use the **DS1233-5** (TO-92 pinout 1 = GND, 2 = RST, 3 = VCC). The DS1233**M** has a different pinout.
+- **Oscillator (P14):** a full-size 14-pin can or a half-size 8-pin can. Fit the half-size part at the pin-1 end of the footprint.
+- **ATF1508AS:** use the **ATF1508AS-10JU84** (PLCC-84) in a through-hole PLCC socket.
+- **U20 must be a 74HCT00, not a 74HC00.** The bus lines are terminated to 3.3 V, which is below the HC logic-high threshold.
+
+### Compiling the CPLD
+
+The CPLD source is in `CPLD source/PDP11V23-02.PLD`. Compile it with WinCUPL:
+
+```
+cupl  PDP11V23-02.PLD            (or Run → Device Dependent Compile in WinCUPL)
+fit1508 PDP11V23-02.tt2 -CUPL -dev P1508C84 -JTAG ON
+```
+
+Pins are locked (`preassign = KEEP`). Keep `-JTAG ON`, or the chip can't be reprogrammed in-circuit.
+
+### Programming the CPLD
+
+Program the ATF1508 in-circuit through J3, with the board powered from the ATX supply and the slots empty:
+
+- **Microchip ATDH1150USB** (or a compatible cable) with ATMISP 7: create a one-device chain (ATF1508AS, Program/Verify), select the `.jed` file, and run it.
+- **Generic JTAG adapter** (USB Blaster, FT232H) with OpenOCD: have ATMISP write an SVF file, then play it with OpenOCD's `svf` command.
+- **Xilinx Platform Cable USB II (DLC10)** with iMPACT: play the same SVF file, as described below. This method has been used to program and verify the CPU V2-3TH.
+
+#### Using a Xilinx DLC10
+
+Connect the DLC10 to J3 with its flying leads (its 2 mm ribbon cable does not fit J3). Go by the signal names printed on the lead adapter:
+
+| DLC10 lead | J3 pin |
+|---|---|
+| VREF | 4 (VCC, required) |
+| GND | 2 or 10 |
+| TCK | 1 |
+| TDO | 3 |
+| TMS | 5 |
+| TDI | 9 |
+
+Leave the other leads unconnected. The cable does not power the board. Its LED turns green when it sees the board's 5 V supply on VREF.
+
+1. If iMPACT runs in the ISE 14.7 VirtualBox VM, shut the VM down and select the **USB 2.0 (OHCI + EHCI)** controller in its USB settings. With the USB 1.1 controller the chip was detected, but programming failed partway through with `write cmd failed` errors.
+2. Start the VM, then plug in the DLC10. It disconnects and reconnects a few times while its firmware loads. `lsusb` in the VM should then show `03fd:0008`.
+3. In iMPACT, open **Boundary Scan** and run **Initialize Chain**. It should find exactly one unknown, non-Xilinx device. Cancel the prompt for a BSDL file.
+4. Set the TCK speed to 750 kHz in **Output → Cable Setup**.
+5. Select the unknown device and remove it with the red X in the toolbar.
+6. Right-click the empty area, choose **Add Xilinx Device**, and select `CPLD source/PDP11V23.SVF`.
+7. Right-click the SVF and choose **Execute XSVF/SVF**. The file erases, programs and verifies the chip, and must end with `Play svf succeeded`. The delays in the file alone take 12 seconds, and a good run took 18.
+
+If the CPLD source changes, export a new SVF from the new `.jed` file with ATMISP 7 first.
+
+| Problem | Likely cause |
+|---|---|
+| iMPACT reports 30 or more UNKNOWN devices | TDO reads as a constant 0: a wiring or socket fault, or a CPLD that does not respond to JTAG |
+| VirtualBox says the cable is busy, or can't attach it | Unplug the DLC10 until its LED goes dark, then plug it back in with the VM running |
+| `write cmd failed` during programming | USB connection fault: check that the VM uses the USB 2.0 controller, re-plug the cable, and run the SVF again |
+
+## Known issues
+
+- **The CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
+
+## Bring-up and checkout
+
+Work through the steps in order: each one relies on the ones before it. All numbers are octal unless marked otherwise.
+
+You need an ATX power supply, a multimeter, a serial terminal (a TTL-level USB adapter will do), and an EEPROM programmer for the 28C64s. A scope helps if something goes wrong.
+
+### 1. Before the first power-up
+
+1. With the slots empty and only the power switch chips (U12 and U19) fitted in their sockets, connect the ATX supply. The board should stay off. Press SW1: the supply should start. Check for 5 V and 3.3 V at P11 and 5 V at the chip sockets, then press SW1 again to turn it off.
+2. Unplug the supply, fit the other socketed chips except the boot ROMs, then turn it on and program the CPLD (see above).
+3. Fit J2 on **1–2**, so that a serial break can't halt the CPU. With J2 open, the HALT input floats and programs don't run.
+4. Leave the boot ROMs (U1, U2) out. They aren't needed until step 6.
+5. Connect the terminal to the console pins of J13, and set it to the rate selected on J10:
+
+| J13 pin | Signal |
+|---|---|
+| 1, 2 | GND |
+| 3 | Console transmit (to the terminal's RX) |
+| 5 | Console receive (from the terminal's TX) |
+| 4 / 6 | Second serial line, transmit / receive |
+
+> The 5 V standby supply is live whenever the ATX supply has mains power, even with the board off. Unplug the supply before fitting or removing chips or cards.
+
+### 2. Console ODT
+
+Apply power. Check for 5 V at the chips, then look for the `@` prompt on the terminal. D3 lights as soon as power is applied, so it does not show that ODT is running.
+
+In ODT, type an address followed by `/` to read a location. Then type a new value and press Enter to change it, or press Enter alone to leave it. Press Line Feed (Ctrl-J) instead of Enter to open the next location.
+
+Read the maintenance register:
+
+```
+@17777750/000123
+```
+
+This shows that the CPU, the console and the CPLD are working.
+
+> `/` takes a full 22-bit address, so I/O page registers need the leading `17`: `17777750`, not `177750`. `G` takes a 16-bit address.
+
+### 3. Cache control register
+
+```
+@17777746/001000 0
+@17777746/000000
+```
+
+If it reads anything other than `000000`, write `0`. The value survives a reset with SW3, but not a power cycle.
+
+### 4. RAM
+
+Address bits A4 and A21 select one of four chip pairs. Write a different value to each of these addresses **first**, then read them all back:
+
+| Address | Low byte | High byte |
+|---|---|---|
+| 1000 | U4 | U27 |
+| 1020 | U25 | U28 |
+| 10001000 | U26 | U29 |
+| 10001020 | U30 | U36 |
+
+Reading a location straight after writing it proves little, because a chip that is wrongly selected can still look correct.
+
+### 5. Running a program
+
+This program prints `A` continuously. Enter it at 1000:
+
+| Address | Value |
+|---|---|
+| 1000 | 105737 |
+| 1002 | 177564 |
+| 1004 | 100375 |
+| 1006 | 112737 |
+| 1010 | 000101 |
+| 1012 | 177566 |
+| 1014 | 000771 |
+
+Start it with `1000G` and stop it with SW3. If ODT returns at once with `001000`, the HALT input is active: check J2.
+
+### 6. Boot ROM
+
+The boot ROM is in `software/bootrom`. Program the two 28C64s, selecting the exact part in the programmer software, and verify them:
+
+| Socket | File |
+|---|---|
+| U1 (low byte) | `U1-low.bin` |
+| U2 (high byte) | `U2-high.bin` |
+
+Fit them with the supply unplugged, then check in ODT:
+
+```
+@17765000/005037
+@17773000/005000
+```
+
+`017412` and `000012` mean that U1 and U2 are swapped.
+
+Start the menu:
+
+```
+@165000G
+PDP-11/Hack V2-3TH
+0-3=DU L=DL T=RAM O=ODT>
+```
+
+| Key | Action |
+|---|---|
+| `0`–`3` | Boot that DU unit (MSCP controller at 172150) |
+| `L` | Boot DL0 (RL11/RLV12 controller at 174400) |
+| `T` | RAM test |
+| `O` | Halt to ODT; the address printed is where the ROM halted. `P` returns to the menu |
+
+`173000G` boots DU0 directly. The board always starts in ODT, so one of these commands is needed after power-on.
+
+To change the ROM, edit `boot.mac` and run `perl mkrom.pl boot.mac`. It writes new `.bin` files and a listing.
+
+### 7. Full RAM test
+
+Press `T` in the menu. Each `.` is one good pass over all the RAM above the first 8 KB. Any key ends the test after the current pass. Let it run for at least 10 passes.
+
+On an error it halts to ODT. R2 to R4 then hold the test-window address, the expected value and the actual value. R1 holds the block: the physical address is R1 × 100 + (R2 − 140000).
+
+`software/memtest-cr.odt` is the same kind of test in a form that can be sent to ODT from a terminal, for use without the ROMs. Start it with `1000G`.
+
+### 8. Line clock
+
+Bit 7 of 17777546 is set by each clock tick and stays set until the register is written, so repeated `000200` readings are normal. To see the clock run, enter this at 1000 and start it with `1000G`:
+
+```
+012701 000074 005037 177546 105737 177546
+100375 077106 112737 000056 177566 000764
+```
+
+It prints a `.` every 60 (decimal) ticks: once a second with JP6 set to 60 Hz. For 50 Hz, use `000062` as the second word. Stop it with SW3.
+
+### 9. Boot without a disk controller
+
+With no disk controller fitted, press `0` in the menu:
+
+```
+0-3=DU L=DL T=RAM O=ODT> 0 no device 172150
+```
+
+The menu should then return. This shows that the CPU recovers when nothing answers on the bus, and completes the checkout of the board on its own.
+
+### 10. Boot from disk
+
+The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) disk emulator card. Put it in SLOT0. Bring that card up by following its own readme, then press `0` to boot DU0. Leave the card's own boot ROM disabled, because this board always answers at 173000–173777 itself.
+
+| Boot message | Meaning |
+|---|---|
+| ` no device <address>` | Nothing answered at the controller's address |
+| ` timeout <SA>` | The controller answered but did not finish in time (about 20 seconds) |
+| ` error <SA>` | The controller reported an error in its SA register |
+| ` status <code>` | The disk command failed with this MSCP status, for example because no disk is attached |
+| ` not bootable` | The disk was read, but block 0 holds no boot code |
+
+### Troubleshooting
+
+| Problem | Check |
+|---|---|
+| The supply does not start | 5 V standby at U12 and U19 pin 14. U12 pin 5 should be low when the board is on |
+| No `@` prompt | The baud clock at pin 32 of U7 (614.4 kHz), the J10 rate, and transmit and receive swapped at J13 |
+| `?` when reading RAM, but 17777750 reads correctly | 17777746 must be `000000` (step 3) |
+| Low bytes right, high bytes wrong | U35 (74LS32). At the `@` prompt all the RAM chip selects should be above 3 V. An output stuck low keeps one RAM chip selected all the time |
+| Low bytes wrong, high bytes right | The same check on U31 |
+| Correct in ODT, but programs stop at their first address | J2 is open: fit it on 1–2 |
+| A card's registers can be read, but its DMA or interrupts fail | The slot order: SLOT0 first, with no empty slots (see "Slots and bus grants") |
+| `165000/` in ODT shows random values | That address is RAM. Use `17765000/` |
+
+### Status
+
+No step has been run on this mainboard yet. The ATX power circuit and the U17 baud clock divider are untested: the CPU V2-3TH (V1.0 PCB) was run with a 614.4 kHz oscillator in place of the divider.
+
+On the first CPU V2-3TH board, CPLD programming, steps 2 to 7 and step 9 have been completed. The line clock sets its bit in ODT, but a run of the step 8 program has not been recorded. Booting from disk (step 10), the second serial line and the time-of-year clock have not been tested yet.
+
+## Bill of materials
+
+Compiled from the PDP11PC schematic (2026-12-26). All parts are through-hole. Check quantities against your KiCad BOM export before ordering.
+
+### Integrated circuits
+
+| Qty | Reference | Part | Package | Notes |
+|---|---|---|---|---|
+| 1 | U3 | DCJ11 | DIP-60 | DEC J-11 CPU; socket recommended |
+| 1 | U5 | ATF1508AS-10JU84 | PLCC-84 | In a through-hole PLCC-84 socket |
+| 8 | U4, U25–U30, U36 | AS6C4008-55PCN | DIP-32 (600 mil) | 512K × 8 SRAM |
+| 2 | U1, U2 | KM28C64A (or AT28C64B) | DIP-28 (600 mil) | 8K × 8 EEPROM, boot ROM |
+| 2 | U7, U8 | DC319 | DIP-40 | DLART, console and SLU |
+| 1 | U32 | DS1315-5+ | DIP-16 | Time-of-year clock |
+| 4 | U6, U13, U16, U23 | 74HCT574 | DIP-20 | Address latches |
+| 2 | U10, U11 | 74HCT652 | DIP-24 | Bus transceivers |
+| 1 | U24 | 74HCT138 | DIP-16 | RAM bank decoder |
+| 1 | U20 | **74HCT00** | DIP-14 | Must be HCT, not HC |
+| 1 | U21 | 74LS38 | DIP-14 | /BINIT open-collector driver |
+| 1 | U22 | 74LS126 | DIP-14 | DAL13–15 / BA21 drivers |
+| 2 | U31, U35 | 74LS32 | DIP-14 | RAM byte-lane enables |
+| 1 | U34 | 74LS14 | DIP-14 | MR reset buffer |
+| 1 | U17 | 74HC93 | DIP-14 | DC319 baud clock ÷8 |
+| 1 | U33 | **DS1233-5** | TO-92 | Reset supervisor (not DS1233M) |
+| 1 | U12 | 74LS74 | DIP-14 | Power on/off latch |
+| 1 | U19 | 74HCT14 | DIP-14 | Power switch debounce and power-up reset |
+
+### Crystals and oscillators
+
+| Qty | Reference | Part | Notes |
+|---|---|---|---|
+| 1 | Y1 | 18 MHz crystal | HC-49, DCJ11 clock |
+| 1 | P14 | 4.9152 MHz oscillator | Full-size (14-pin) or half-size (8-pin) can; fit a half-size part at the pin-1 end |
+| 1 | Y3 | 32.768 kHz crystal | Watch crystal for the DS1315 (6 pF load) |
+
+### Capacitors
+
+| Qty | Reference | Value | Notes |
+|---|---|---|---|
+| 30 | C7, C26, C54, C56–C78, C81, C82, C84, C85 | 100 nF | Ceramic, 0.1" pitch, decoupling |
+| 11 | C36–C46 | 4.7 µF | Ceramic or tantalum |
+| 1 | C80 | 10 µF | Tantalum, 3.3 V supply |
+| 1 | C35 | 10 µF | Power-up reset of the power latch |
+| 1 | C28 | 1 µF | Power switch debounce |
+| 2 | C34, C55 | 68 pF | Ceramic, crystal load |
+| 1 | C83 | 10 nF | Ceramic, reset filter |
+
+### Resistors (1/4 W)
+
+| Qty | Reference | Value | Notes |
+|---|---|---|---|
+| 13 | R10, R11, R13–R17, R19, R20, R22–R24, R28 | 120 Ω | Bus terminators to 3.3 V |
+| 8 | R5, R6, R7, R12, R18, R21, R26, R27 | 1 kΩ | DCJ11 pull-ups/pull-downs |
+| 2 | R4, R8 | 330 Ω | LED current limit |
+| 1 | R9 | 1 MΩ | Crystal bias |
+| 2 | R1, R3 | 10 kΩ | Power switch circuit |
+| 1 | R2 | 470 Ω | Power switch circuit |
+
+### Diodes, LEDs, switches and battery
+
+| Qty | Reference | Part | Notes |
+|---|---|---|---|
+| 2 | D1, D2 | 1N4148 | Power switch circuit |
+| 2 | D3, D4 | LED, 3 or 5 mm | D3 = ODT indicator, D4 = power |
+| 2 | SW1, SW3 | Tactile pushbutton, 6 mm | SW1 = power, SW3 = reset |
+| 1 | BT2 | Coin cell + through-hole holder | TOY clock backup; size depends on the holder footprint |
+
+### Connectors and jumpers
+
+| Qty | Reference | Part | Notes |
+|---|---|---|---|
+| 5 | U9, U15, U18, U37, U38 | DIN 41612 connector, vertical, rows a + c used | QBUS64 slots SLOT0 to SLOT4, in that order. Same part as on the QBUS64 backplane |
+| 1 | P11 | 20-pin ATX power header, vertical (Molex Mini-Fit Jr. type) | ATX supply |
+| 1 | J3 | 2×5 pin header, 0.1" | CPLD JTAG |
+| 1 | J13 | 2×4 pin header, 0.1" | Serial ports |
+| 2 | J10, J11 | 2×3 pin header, 0.1" | Baud rate selection |
+| 1 | J2 | 1×3 pin header, 0.1" | HALT source |
+| 2 | JP8, P12 | 1×2 pin header, 0.1" | Case reset switch, case power switch |
+| — | — | Jumper shunts | For J2, J10 and J11 as configured |
+| — | JP2, JP3, JP4, JP6, JP7 | Solder jumpers | PCB pads only, no part |
+
+### Sockets and hardware
+
+| Qty | Part | For |
+|---|---|---|
+| 1 | PLCC-84 through-hole socket | U5 (required) |
+| 1 | DIP-60 socket | U3 (recommended) |
+| 2 | DIP-40 socket | U7, U8 (recommended) |
+| 2 | DIP-28 socket, 600 mil | U1, U2 (recommended, ROM updates) |
+| 8 | DIP-32 socket, 600 mil | U4, U25–U30, U36 (optional) |
+
+## Credits
+
+- **Original design, CPLD logic and PDP-11/Hack project:** Peter Schranz (cbscpe)
+- **Through-hole revision (V2-3TH) and PDP11PC mainboard:** Dan Werner
+
+## License
+
+The CPLD design files are licensed under the GNU General Public License v3.0 or later. See `LICENSE`.
