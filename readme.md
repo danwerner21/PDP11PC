@@ -140,8 +140,18 @@ fit1508 PDP11V23-03.tt2 -CUPL -dev P1508C84 -JTAG ON
 |---|---|
 | `PDP11V23-02` | First through-hole version |
 | `PDP11V23-03` | DV ends with SCTL when the CPU reads its power-up setup word, so the data is still valid when DV ends, as the DCJ11 manual requires. The pins are the same |
+| `PDP11V23-04` | **Trial, not yet run on a board.** Finishes memory reads while the cache is bypassed or cache misses are forced. The pins are the same. See below |
 
-Both versions have run on the CPU V2-3TH, but neither has run on this mainboard yet. The comment header inside both files says "Revision 03", so go by the file name.
+`-02` and `-03` have run on the CPU V2-3TH, but neither has run on this mainboard yet. The comment header inside both files says "Revision 03", so go by the file name.
+
+**When to use `-04`:** keep `-03` until a program needs the change. With `-02` and `-03`, every memory read times out while the cache control register (17777746) has bit 9 (bypass) or bits 2 or 3 (force miss) set. The same should happen for a page whose descriptor has bit 15 (bypass) set. The signs are:
+
+- `?` for every RAM address in ODT.
+- A program that hangs as soon as it writes to 17777746. The memory test `MEMX` V1.41 does this, because it writes `14`.
+
+`-04` adds one term to CONT, which ends such a read after 8 clocks. It is used only when no DMA was granted in that cycle. In simulation of the compiled logic, ordinary cycles are identical to `-03`, forced-miss reads finish without a time-out, and no DMA is cut short. The simulation does not prove the timing on a real board, and `-04` has not run on either the CPU V2-3TH or this mainboard.
+
+To try it, make an SVF from `PDP11V23-04.jed` with ATMISP 7 and program it as described below. Then, in ODT, write `14` to 17777746 and read a few RAM addresses: they must show data, not `?`. Write `0` back, then repeat the checkout steps. To go back, play `PDP11V23-03.SVF`.
 
 Pins are locked (`preassign = KEEP`). Keep `-JTAG ON`, or the chip can't be reprogrammed in-circuit.
 
@@ -186,7 +196,7 @@ If the CPLD source changes, export a new SVF from the new `.jed` file with ATMIS
 
 ## Known issues
 
-- **The CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
+- **The CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD (`-02` and `-03`) can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
 
 ## Bring-up and checkout
 
@@ -371,6 +381,7 @@ If this halts the CPU, the board is fine and the terminal program isn't sending 
 | Reset or power-on only sometimes reaches `@` | C83 must be 470 pF, not 100 nF (marked 104). On a scope, U3 pin 33 should rise to 5 V within about 10 µs when reset ends |
 | BREAK does nothing | J2 on 2–3, then "Halting a program with BREAK" above |
 | `?` when reading RAM, but 17777750 reads correctly | 17777746 must be `000000` (step 3) |
+| A program hangs when it changes 17777746 | It forces cache misses or bypasses the cache, which the CPLD can't handle before `-04`. See "When to use `-04`" above |
 | Low bytes right, high bytes wrong | U35 (74LS32). At the `@` prompt all the RAM chip selects should be above 3 V. An output stuck low keeps one RAM chip selected all the time |
 | Low bytes wrong, high bytes right | The same check on U31 |
 | Correct in ODT, but programs stop at their first address | J2 is open: fit it on 1–2 |
@@ -381,7 +392,7 @@ If this halts the CPU, the board is fine and the terminal program isn't sending 
 
 No step has been run on this mainboard yet. The ATX power circuit and the U17 baud clock divider are untested: the CPU V2-3TH (V1.0 PCB) was run with a 614.4 kHz oscillator in place of the divider.
 
-As of 2026-12-27, CPLD programming, steps 2 to 7 and step 9 have been completed on the first CPU V2-3TH board. The boot ROM menu checks that need no disk pass (`T`, `0` and `O`), 20 of 20 resets and 10 of 10 power-ons reached ODT with 470 pF as the reset capacitor, and BREAK halts the CPU. That board runs `PDP11V23-03`, the same CPLD version as in this project. The line clock sets its bit in ODT, but a run of the step 8 program has not been recorded. Booting from disk (step 10), the second serial line and the time-of-year clock have not been tested yet.
+As of 2026-12-27, CPLD programming and steps 2 to 9 have been completed on the first CPU V2-3TH board. The boot ROM menu checks that need no disk pass (`T`, `0` and `O`), 20 of 20 resets and 10 of 10 power-ons reached ODT with 470 pF as the reset capacitor, and BREAK halts the CPU. That board runs `PDP11V23-03`, the same CPLD version as in this project. The time-of-year clock can be set and read with a small test program. The second serial line passes a loopback test of data, BREAK and both interrupts. RT-11 V5.7 boots, reads and writes over that line from a TU58 tape emulator ([tu58em](https://github.com/AK6DN/tu58em)) on a Linux PC, and files copied between two tapes match the original byte for byte. The boot program for this is typed in through ODT; it is not in the boot ROM. XXDP V2.5 boots the same way: its multiply test passes, and the `MEMX` memory test completed a pass over 3,840 KB of RAM with no errors, after a one-instruction patch for the cache limitation described under "When to use `-04`". Booting from disk (step 10) has not been tested yet.
 
 ## Building disk images
 
