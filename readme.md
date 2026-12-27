@@ -325,7 +325,7 @@ The menu should then return. This shows that the CPU recovers when nothing answe
 
 ### 10. Boot from disk
 
-The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) disk emulator card. Put it in SLOT0. Bring that card up by following its own readme, then press `0` to boot DU0. Leave the card's own boot ROM disabled, because this board always answers at 173000–173777 itself.
+The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) disk emulator card. Put it in SLOT0. Bring that card up by following its own readme, then press `0` to boot DU0. "Building disk images" below explains how to make a bootable image. Leave the card's own boot ROM disabled, because this board always answers at 173000–173777 itself.
 
 | Boot message | Meaning |
 |---|---|
@@ -353,6 +353,125 @@ The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/dan
 No step has been run on this mainboard yet. The ATX power circuit and the U17 baud clock divider are untested: the CPU V2-3TH (V1.0 PCB) was run with a 614.4 kHz oscillator in place of the divider.
 
 On the first CPU V2-3TH board, CPLD programming, steps 2 to 7 and step 9 have been completed. The line clock sets its bit in ODT, but a run of the step 8 program has not been recorded. Booting from disk (step 10), the second serial line and the time-of-year clock have not been tested yet.
+
+## Building disk images
+
+The easiest way to get an operating system onto the [DISKEmu64](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) card is to install it on a disk image in the [SIMH](https://github.com/simh/simh) PDP-11 emulator, check that it boots there, and copy the image to the SD card.
+
+| System | Status |
+|---|---|
+| RT-11 V5.7 | These steps were used to build an image, and it boots in SIMH 3.9. Not yet tried on the real hardware |
+| RSTS/E V10.1, 2.11BSD | Outline only, not yet tried. The original author of the disk card's firmware lists both as booting |
+
+RT-11 and RSTS/E are licensed software. Read the terms that come with the kit, and don't publish the images.
+
+### Image size
+
+The card recognizes a drive by the **size of the image file**, and rejects other sizes with `not a standard disk image`. These instructions use an RD54, which must be exactly **159,334,400 bytes**. The disk card readme lists the other sizes.
+
+SIMH can leave a new image shorter than that, and version 4 can add 512 bytes to the end. Quit SIMH, then set the size. In Windows PowerShell (use the full path):
+
+```
+$f=[IO.File]::Open('C:\pdp\rt11.dsk','Open','ReadWrite'); $f.SetLength(159334400); $f.Close()
+```
+
+On Linux:
+
+```
+truncate -s 159334400 rt11.dsk
+```
+
+### RT-11 V5.7
+
+You need the RT-11 CD image, [RT11DV50.ISO.zip](http://pdp-11.classiccmp.org/RT-11/dists/RT11DV50.ISO.zip), and SIMH. The [SIMH 3.9 release](https://github.com/simh/simh/releases/tag/v3.9-0) includes a Windows program.
+
+**1. Boot the CD.** Copy the ISO file to `cd.dsk`, because the steps below write to it. Save this as `build.ini` and run `pdp11 build.ini`:
+
+```
+set cpu 11/93 4M
+set rq0 rd54
+set rq1 rd54
+attach rq0 cd.dsk
+attach rq1 rt11.dsk
+boot rq0
+```
+
+The CD starts an older version, V5.3. V5.7 is on its third partition, which only boots as part of the whole CD image.
+
+**2. Start V5.7 and map DU7 to the new disk.** The second `BOOT` is needed for the `SET` to take effect:
+
+```
+BOOT DU2:
+SET DU7: UNIT=1,PART=0
+BOOT DU2:
+```
+
+**3. Copy the system.** Check with `SHOW DEV:DU` that DU7 is on unit 1, then enter:
+
+```
+INITIALIZE/NOQUERY DU7:
+COPY/SYSTEM/NOLOG DU2:*.SYS DU7:*.*
+COPY/SYSTEM/NOLOG DU2:*.SAV,DU2:*.REL,DU2:*.COM,DU2:*.TXT,DU2:*.SML,DU2:*.OBJ DU7:*.*
+COPY/SYSTEM/NOLOG DU2:*.MAC,DU2:*.FOR,DU2:*.BAS,DU2:*.MLB,DU2:*.ANS,DU2:*.MAP DU7:*.*
+COPY/SYSTEM/NOLOG DU2:*.DEC,DU2:*.BOT,DU2:*.IMG,DU2:*.IDX,DU2:*.FNT,DU2:*.DSK DU7:*.*
+COPY/SYSTEM/NOLOG DU2:*.AI,DU2:*.MM,DU2:*.MS,DU2:*.MT,DU2:*.MU,DU2:*.TSK DU7:*.*
+COPY/SYSTEM/NOLOG DU2:*.EXE DU7:*.*
+COPY/BOOT DU7:RT11XM.SYS DU7:
+DIR/SUMMARY DU7:
+```
+
+The summary should show 229 files. Copying `*.*` in one step fails, because the CD directory contains entries that aren't valid file names.
+
+**4. Set the size.** Press Ctrl-E, enter `quit`, and set `rt11.dsk` to 159,334,400 bytes as shown above.
+
+**5. Boot the new disk alone.** Save this as `test.ini` and run it. It leaves out the tape drive, which the real machine doesn't have:
+
+```
+set cpu 11/93 4M
+set tq disable
+set rq0 rd54
+attach rq0 rt11.dsk
+boot rq0
+```
+
+Then put DU7 back to its normal setting and prepare the rest of the disk:
+
+```
+SET DU7: UNIT=0,PART=7
+BOOT DU0:
+INITIALIZE/NOQUERY DU1:
+INITIALIZE/NOQUERY DU2:
+INITIALIZE/NOQUERY DU3:
+INITIALIZE/NOQUERY DU4:
+```
+
+DU0 to DU3 are 32 MB each, and DU4 is about 24 MB. The disk starts the XM monitor, which uses all 4 MB of memory. `BOOT DU0:RT11FB` starts the simpler FB monitor.
+
+Quit SIMH and check the file size once more before copying the image to the SD card.
+
+### RSTS/E V10.1 (not yet tried)
+
+1. Find the V10.1 installation tape image. It is usually named `rstse_v10_1_install_sep10_1992.tap`.
+2. In SIMH, attach a new RD54 as `rq0`, attach the tape **read-only** to `ts0` (`attach -r ts0 <file>`), and boot `ts0`. The installer objects to a tape that is not read-only.
+3. Install to DU0, boot `rq0` to check it, then quit and set the file size.
+
+This [installation log for an 11/73](https://gist.github.com/tuklusan/5bac2642f1903d09e0c47378c725baea) shows the dialog.
+
+### 2.11BSD (not yet tried)
+
+- **From tape:** use the [patch level 500 tape](https://www.tuhs.org/Archive/Distributions/UCB/2BSD/2.11BSD_patch500/) and the setup guide beside it, installing to an RD54.
+- **Ready-made:** [this image](https://ak6dn.github.io/PDP-11/2.11BSD/2.11BSD_README.txt) is slightly too small for the card. Set its size to 1,000,448,512 bytes, which the card accepts as an RA72. It was set up for an 11/44, so check that it boots in SIMH as an 11/93 first.
+
+### Copying to the SD card
+
+Prepare the card as described in step 4 of the disk card readme: an MBR partition table and a FAT32 partition of type `0B`. Copy the image to the root directory with a short name such as `RT11.DSK`, and add a text file called `MSCP.INI`:
+
+```
+[MSCP]
+attach unit0 rt11.dsk
+```
+
+One card can hold several images. Change the `attach` line to choose the system. Keep a master copy of each image on another computer, and shut RSTS/E or 2.11BSD down properly before turning the power off.
 
 ## Bill of materials
 
@@ -393,7 +512,7 @@ Compiled from the PDP11PC schematic (2026-12-26). All parts are through-hole. Ch
 
 | Qty | Reference | Value | Notes |
 |---|---|---|---|
-| 30 | C7, C26, C54, C56–C78, C81, C82, C84, C85 | 100 nF | Ceramic, 0.1" pitch, decoupling |
+| 32 | C7, C8, C9, C26, C54, C56–C78, C81, C82, C84, C85 | 100 nF | Ceramic, 0.1" pitch, decoupling |
 | 11 | C36–C46 | 4.7 µF | Ceramic or tantalum |
 | 1 | C80 | 10 µF | Tantalum, 3.3 V supply |
 | 1 | C35 | 10 µF | Power-up reset of the power latch |
