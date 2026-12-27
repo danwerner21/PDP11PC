@@ -1,4 +1,4 @@
-	.title	BOOT	Boot ROM for the PDP-11/Hack CPU V2-3TH
+	.title	BOOT	Boot ROM for the PDP11PC mainboard
 ;
 ;	173000G		boot DU0 (MSCP controller at 172150)
 ;	165000G		menu
@@ -141,8 +141,12 @@ RTERR:	HALT
 	BR	RTX
 MENU1:	JMP	@#MENU
 
-MBAN:	.ascii	<15><12>"PDP-11/Hack V2-3TH"<0>
-MPRM:	.ascii	<15><12>"0-3=DU L=DL T=RAM O=ODT> "<0>
+MBAN:	.ascii	<15><12>" ___ ___  ___     _ _   _____ ___  ___ "
+	.ascii	<15><12>"| _ \   \| _ \___/ / | / / __| _ )/ __|"
+ 	.ascii	<15><12>"|  _/ |) |  _/___| | |/ /\__ \ _ \ (__ "
+ 	.ascii	<15><12>"|_| |___/|_|     |_|_/_/ |___/___/\___|"
+	.ascii	<15><12>"PDP11PC"<0>
+
 	.even
 P1END:
 ;-----------------------------------------------------------------------
@@ -265,6 +269,7 @@ INITT:	.word	100000,COMM,0,1	; ring size 1, no interrupts; go
 	.byte	11,0		; ONLINE
 	.byte	41,2		; READ, 512. bytes
 	.byte	0,0
+MPRM:	.ascii	<15><12>"0-3=DU L=DL T=RAM O=ODT> "<0>	; menu prompt; page 1 is full
 MTMO:	.ascii	" timeout "<0>
 MERR:	.ascii	" error "<0>
 MSTS:	.ascii	" status "<0>

@@ -1,4 +1,4 @@
-                              	.title	BOOT	Boot ROM for the PDP-11/Hack CPU V2-3TH
+                              	.title	BOOT	Boot ROM for the PDP11PC mainboard
                               ;
                               ;	173000G		boot DU0 (MSCP controller at 172150)
                               ;	165000G		menu
@@ -37,7 +37,7 @@
 165016  012700 165504         	MOV	#MBAN,R0
 165022  004767 000116         	JSR	PC,PUTS
 165026  012706 157000         MENU:	MOV	#STACK,SP
-165032  012700 165531         	MOV	#MPRM,R0
+165032  012700 173522         	MOV	#MPRM,R0
 165036  004767 000102         	JSR	PC,PUTS
 165042  105737 177560         GETC:	TSTB	@#RCSR
 165046  100375                	BPL	GETC
@@ -141,9 +141,13 @@
 165476  000773                	BR	RTX
 165500  000137 165026         MENU1:	JMP	@#MENU
                               
-165504                        MBAN:	.ascii	<15><12>"PDP-11/Hack V2-3TH"<0>
-165531                        MPRM:	.ascii	<15><12>"0-3=DU L=DL T=RAM O=ODT> "<0>
-165565                        	.even
+165504                        MBAN:	.ascii	<15><12>" ___ ___  ___     _ _   _____ ___  ___ "
+165555                        	.ascii	<15><12>"| _ \   \| _ \___/ / | / / __| _ )/ __|"
+165626                         	.ascii	<15><12>"|  _/ |) |  _/___| | |/ /\__ \ _ \ (__ "
+165677                         	.ascii	<15><12>"|_| |___/|_|     |_|_/_/ |___/___/\___|"
+165750                        	.ascii	<15><12>"PDP11PC"<0>
+                              
+                              	.even
                               P1END:
                               ;-----------------------------------------------------------------------
                               ;	Page 2: bootstraps
@@ -197,9 +201,9 @@
 173204  100405                	BMI	DUERR
 173206  077206                	SOB	R2,DUW
 173210  077407                	SOB	R4,DUW
-173212  012700 173522         DUTMO:	MOV	#MTMO,R0
+173212  012700 173556         DUTMO:	MOV	#MTMO,R0
 173216  000402                	BR	SHOWSA
-173220  012700 173534         DUERR:	MOV	#MERR,R0
+173220  012700 173570         DUERR:	MOV	#MERR,R0
 173224  011101                SHOWSA:	MOV	(R1),R1
 173226  000424                	BR	FAIL
 173230  105737 001016         DUDONE:	TSTB	@#RPKT+12	; MSCP status
@@ -212,11 +216,11 @@
 173252  005007                	CLR	PC		; start the boot block
                               
 173254  013701 001016         DUSTS:	MOV	@#RPKT+12,R1
-173260  012700 173544         	MOV	#MSTS,R0
+173260  012700 173600         	MOV	#MSTS,R0
 173264  000405                	BR	FAIL
-173266  012700 173555         NODEV:	MOV	#MNOD,R0	; bus timeout; R1 = CSR address
+173266  012700 173611         NODEV:	MOV	#MNOD,R0	; bus timeout; R1 = CSR address
 173272  000402                	BR	FAIL
-173274  012700 173571         NOBOOT:	MOV	#MNOB,R0
+173274  012700 173625         NOBOOT:	MOV	#MNOB,R0
 173300  004767 171640         FAIL:	JSR	PC,PUTS
 173304  004767 171664         	JSR	PC,PUTO
 173310  000137 165026         	JMP	@#MENU
@@ -265,11 +269,12 @@
 173514                        	.byte	11,0		; ONLINE
 173516                        	.byte	41,2		; READ, 512. bytes
 173520                        	.byte	0,0
-173522                        MTMO:	.ascii	" timeout "<0>
-173534                        MERR:	.ascii	" error "<0>
-173544                        MSTS:	.ascii	" status "<0>
-173555                        MNOD:	.ascii	" no device "<0>
-173571                        MNOB:	.ascii	" not bootable "<0>
+173522                        MPRM:	.ascii	<15><12>"0-3=DU L=DL T=RAM O=ODT> "<0>	; menu prompt; page 1 is full
+173556                        MTMO:	.ascii	" timeout "<0>
+173570                        MERR:	.ascii	" error "<0>
+173600                        MSTS:	.ascii	" status "<0>
+173611                        MNOD:	.ascii	" no device "<0>
+173625                        MNOB:	.ascii	" not bootable "<0>
                               	.even
                               P2END:
                               	.end
