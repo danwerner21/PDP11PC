@@ -1,0 +1,1334 @@
+Name     PDP11V23 ;
+PartNo   00 ;
+Date     30.12.2026 ;
+Revision 05 ;
+Designer cbscpe ;
+Company  PRIVAT ;
+Assembly None ;
+Location Switzerland ;
+Device   f1508ispplcc84 ;
+
+/*
+	Rev 03: PLCC-84 version. All pin numbers were taken from the first
+	successful fit (CLK, ALE and STRB fixed on GCLK1, GCLK2 and GCLR) and
+	are now locked with preassign = KEEP. Spare pins: 80 (I/O) and 84
+	(input only).
+ */
+PROPERTY ATMEL {preassign = KEEP};
+PROPERTY ATMEL {soft_buffer = TIMEOUT, EXTIO};
+PROPERTY ATMEL {open_collector=ABORT, BRPLY, BDIN, BSYNC, BDOUT, BWTBT, BBS7};
+
+$DEFINE CONFIG_ROM  1
+$DEFINE CONFIG_TOY  1
+$DEFINE CONFIG_CON  1
+$DEFINE CONFIG_SLU  1
+/*
+	CONFIG_BRK and CONFIG_4MB removed in Rev 03:
+	- BREAK-to-HALT is now a jumper on the PCB (DC319 BRK_IRQ -> DCJ11 HALT)
+	- the board is always fully populated with 4 Mbyte
+ */
+
+/*
+	Vectors
+ */
+                              /*                                                   */
+$DEFINE RXVECTORC  'O'060
+$DEFINE TXVECTORC  'O'064
+$DEFINE RXVECTORA  'O'300
+$DEFINE TXVECTORA  'O'304
+
+/*
+	CPLD Design File for the CPU Board V2-3 of the PDP-11/Hack Computer
+	
+	Copyright (C) 2026 Peter Schranz
+	
+	This program is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
+	
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+	
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ 
+/*
+	Central glue-logic CPLD for the CPU board V2-3 for modular PDP-11/Hack
+	
+	This CPU board includes
+	- 4Mbyte of RAM
+	- Two DLV11 compatible SLU using DC319
+	- Boot EEPROM
+	- Line Time Clock
+	- Power-Up Configuration and Maintenance Register
+	- TOY (Time Of Year DS1215/DS1315 based RTC)
+
+	.\cupl.bat Z:\PDP-11-CPU-V2-3\PDP11V23-02.PLD
+	
+	C:\WinCUPL\WinCupl\Fitters\fit1508 Z:\PDP-11-CPU-V2-3\PDP11V23-02.tt2 -CUPL -dev P1508C84 -JTAG ON
+
+	2026-09-08 Peter Schranz
+	------------------------
+	
+	Integrate DC319 interrupt controller into the ATF1508. No second CPLD
+	required.
+	
+	2026-09-11 Peter Schranz
+	------------------------
+	
+	Replace TOYWE and TOYOE with WE and OE, this saves two pins and two macro
+	cells which can be used to provide the divide by 6 counter to generate the
+	baud rate clock for the DC319. Re-arrange some pins to get a smoother PCB
+	layout.
+	
+	This has been verified on the prototype V2 CPU board using the DS1215 on
+	the breadboard using PDP11-04.PLD setting TOYWE = WE and TOYOE = OE
+
+	Remove Counter for baud rate clock generation, use instead use a 4.9152MHz
+	Oscillator and a 74HCT93 to devide the clock by 8 to generate the 614.4kHz
+	clock required by the DC319.
+
+	2026-11-29 Rev 03 - PLCC-84 / through-hole version
+	--------------------------------------------------
+
+	Reduce the pin count from 78 to 62 so the design fits the ATF1508 in
+	PLCC-84 (64 user pins with JTAG enabled). Memory is 8x AS6C4008 (512Kx8,
+	DIP-32) instead of 2x CY62167GN and is no longer battery backed.
+
+	Removed pin            Replacement on the PCB
+	---------------------  -----------------------------------------------
+	HALT, BRKIRQC          Jumper: DC319 BRK_IRQ -> DCJ11 HALT (or GND)
+	IRQ1, BIRQ5            74HC00 gate as inverter: IRQ1 = NAND(/BIRQ5,/BIRQ5)
+	BIRQ4                  74HC00 gate: IRQ0 = NAND(/ONBIRQ, /BIRQ4)
+	                       (pin IRQ0 renamed ONBIRQ, on-board requests only)
+	BINIT                  74LS38 gate: /BINIT = NAND(INIT, INIT), o.c.
+	TOYD                   DS1315 D and Q connected directly to DAL8
+	BATTOK                 Maintenance register bit 1 is now constant 1
+	PFO, PWRF              Power fail interrupt removed, DCJ11 PWRF pulled up
+	DAL13..15              74HC126 drives 0 onto DAL13..15 when DALOE = 1
+	                       (DALOE is now an output pin)
+	DAL21, BA21            A21 latched in spare bits of U16 (DAL21) and
+	                       U13 (BA21). BA21 driven to 1 by a 74HC126 gate
+	                       enabled by OEBUS (I/O page is always A21 = 1)
+	CEL, CEU               Single MEMCE, decoded externally by 74HC138
+	                       with A21 and A4
+	MISS                   Not required with 4Mbyte, DCJ11 MISS pulled up
+
+	CONT is now asserted for all memory writes and RMW cycles, independent
+	of A21 (Rev 02 only gave CONT for the lower 2 Mbyte).
+ */
+ 
+/*
+	DCJ11 Interface
+ */
+                              /*                                                   */
+PIN   83 = CLK        ; /*  J-11 Base Clock (CLK2 Pin of J-11), GCLK1         */
+PIN    2 = !ALE        ; /*  Address Latche Enable, GCLK2                      */
+PIN   63 = AIO0       ; /*  Address Input/Output                              */
+PIN   64 = AIO1       ; /*            "                                       */
+PIN   65 = AIO2       ; /*            "                                       */
+PIN   67 = AIO3       ; /*            "                                       */
+PIN   77 = BS0        ; /*  Bank Select                                       */
+PIN   79 = BS1        ; /*       "                                            */
+PIN   69 = !MAP        ; /*  IO Map active or DMA Grant                        */
+PIN   54 = !BUFCTL     ; /*  Output Buffer Control for DAL0..15                */
+PIN    5 = !SCTL       ; /*  Stretch Control                                   */
+PIN    1 = !STRB       ; /*  Strobe, GCLR                                      */
+PIN   12 = !ABORT      ; /*  Abort Cycle, bus time-out or NXM                  */
+PIN    9 = DV         ; /*  Data Valid                                        */
+PIN    4 = !CONT       ; /*  Continue                                          */
+PIN   50 = EVENT      ; /*  Event Interrupt Input                             */
+PIN   33 = !ONBIRQ     ; /*  On-board DC319 interrupt request (active low).    */
+                             /*  IRQ0 = NAND(/ONBIRQ, /BIRQ4) external 74HC00      */
+/*
+	Connections to the DCJ11 - Data / Address Bus
+ */
+                              /*                                                   */
+PIN   30 = DAL0       ; /*  Data/Address Line 0                              */
+PIN   34 = DAL1       ; /*  Data/Address Line 1                              */
+PIN   52 = DAL2       ; /*  Data/Address Line 2                              */
+PIN   56 = DAL3       ; /*  Data/Address Line 3                              */
+PIN   29 = DAL4       ; /*  Data/Address Line 4                              */
+PIN   49 = DAL5       ; /*  Data/Address Line 5                              */
+PIN   24 = DAL6       ; /*  Data/Address Line 6                              */
+PIN   28 = DAL7       ; /*  Data/Address Line 7                              */
+PIN   57 = DAL8       ; /*  Data/Address Line 8                              */
+PIN   58 = DAL9       ; /*  Data/Address Line 9                              */
+PIN   61 = DAL10      ; /*  Data/Address Line 10                             */
+PIN   40 = DAL11      ; /*  Data/Address Line 11                             */
+PIN   60 = DAL12      ; /*  Data/Address Line 12                             */
+                              /*  DAL13..15 are driven by an external 74HC126      */
+
+/*
+	Q-Bus Interface 
+ */
+                              /*                                                    */
+PIN   76 = !BSACK      ; /*  Service Acknowledge, DMA device acknowledges BDMGO*/
+PIN   44 = !BRPLY      ; /*  CONT from daisy chain or open collector BRPLY     */
+PIN   21 = !BDIN       ; /*  Data In, DMA device reads from memory             */
+PIN   55 = !BSYNC      ; /*  BSYNC input from BUS used during DMA              */
+PIN   22 = !BDOUT      ; /*  Data Out, DMA device writes to memory             */
+PIN   51 = !BDMGO      ; /*  Grant DMA request                                 */
+PIN   35 = !BWTBT      ; /*  Write Byte, the DMA only wants to write a byte    */
+PIN   45 = !BIAKO;
+PIN    8 = !BBS7       ; /*  Bank Select 7 (IO Page 17760000 to 17777777)      */
+PIN   68 = BPOK       ; /*  Bus Power Ok                                      */
+
+PIN   70 = !CLOCK      ; /*  LTC input from either DC319 or BEVENT             */
+
+/*
+	Memory Interface
+ */
+                              /*                                                    */
+PIN   31 = !WE         ; /*  Memory Write Enable                               */
+PIN   20 = MEMCE      ; /*  Memory Request, to G1 of the 74HC138 decoder      */
+PIN   27 = !UB         ; /*  Upper Byte Enable                                 */
+PIN   25 = !LB         ; /*  Lower Byte Enable                                 */
+PIN   48 = !OE         ; /*  Memory Output Enable                              */
+
+/*
+	System Control
+ */
+                              /*                                                    */
+PIN   15 = !OEDAL      ; /*  Output Enable 74HCT652 CPU side (DAL)             */
+PIN   10 = SAB        ; /*  Select Address/Data BUS Side                      */
+PIN   16 = OEBUS      ; /*  Output Enable 74HCT652 BUS side (BA)              */
+PIN   41 = !OEX        ; /*  Output Enable Xtended Address bits                */
+PIN   46 = LE         ; /*  Addresss Latch Enable for 74HC574/74HCT652        */
+PIN   18 = ODT        ; /*  CPU is in ODT mode                                */
+PIN   17 = INIT       ; /*  INIT for DC319, also drives /BINIT via 74LS38     */
+PIN    6 = DALOE      ; /*  CPLD drives DAL, enables 74HC126 for DAL13..15    */
+
+/*
+	On-Board IO
+ */
+                              /*                                                    */
+PIN   37 = !CON        ; /*                                                    */
+PIN   39 = !SLU        ; /*                                                    */
+PIN   36 = !ROM        ; /*                                                    */
+$IFDEF CONFIG_TOY
+PIN   11 = !TOYCE      ; /*  DS1315 D/Q are connected directly to DAL8         */
+$ENDIF
+
+/*
+	DC319 Interrupt 
+ */
+                              /*                                                   */
+PIN   73 = RCVIRQA;
+PIN   75 = RCVIRQC;
+PIN   74 = XMTIRQA;
+PIN   81 = XMTIRQC;
+
+/*
+	Internal Signals
+ */
+PINNODE       =  RXIRQC;
+PINNODE       =  TXIRQC;
+PINNODE       =  RXIRQA;
+PINNODE       =  TXIRQA;
+PINNODE       =  RXACKC;
+PINNODE       =  TXACKC;
+PINNODE       =  RXACKA;
+PINNODE       =  TXACKA;
+
+PINNODE       =  IAKO       ; /*                                                    */
+PINNODE       =  IAKI       ; /*                                                    */
+PINNODE       =  DIN        ; /*  on-board I/O interrupt                            */
+
+/*
+
+ */
+                              /*                                                    */
+PINNODE   =  QSYNC          ; /*                                                    */
+PINNODE   =  DMAACT         ; /*                                                    */
+
+PINNODE   =  LAIO0          ; /*                                                    */
+PINNODE   =  LAIO1          ; /*                                                    */
+PINNODE   =  LAIO2          ; /*                                                    */
+PINNODE   =  LAIO3          ; /*                                                    */
+PINNODE   =  LBS0           ; /*                                                    */
+PINNODE   =  LBS1           ; /*                                                    */
+
+
+PINNODE   =  LBA0           ; /* Latched DMA Address Bit 0 for byte access          */
+
+PINNODE   =  PUP;
+PINNODE   =  LROM;
+PINNODE   =  LSLU;
+PINNODE   =  LCON;
+PINNODE   =  KW11;
+PINNODE   =  MAINT;
+PINNODE   =  LTCIE;
+PINNODE   =  LTCSET;
+$IFDEF CONFIG_TOY
+PINNODE   =  TOY;
+$ENDIF
+PINNODE   =  CNT0           ; /* 8-bit counter to count clocks during bus wait      */
+PINNODE   =  CNT1           ; /* a count of >240 (0xF0) is considered a bus time-out*/
+PINNODE   =  CNT2           ; /* with a CPU clock of 22.1184MHz this is equivalent  */
+PINNODE   =  CNT3           ; /* to a bus time-out of approx 10.8usec               */
+PINNODE   =  CNT4           ; /*                                                    */
+PINNODE   =  CNT5           ; /*                                                    */
+PINNODE   =  CNT6           ; /*                                                    */
+PINNODE   =  CNT7           ; /*                                                    */
+
+PINNODE   =  QBUS0          ; /* State Machine for External I/O we cover both,      */
+PINNODE   =  QBUS1          ; /* on-board devices and devices on the Q-Bus in the   */
+PINNODE   =  QBUS2          ; /* same state machine                                 */
+
+PINNODE   =  QDATA          ; /* Data IO phase                                      */
+PINNODE   =  QADDR          ; /* Address out phase                                  */
+PINNODE   =  QBS7           ; /* BS7 for Q-Bus State Machine                        */
+
+PINNODE   =  DMA0           ; /* DMA   statemachine                                 */
+PINNODE   =  DMA1           ; /* "                                                  */
+PINNODE   =  DMA2           ; /* "                                                  */
+PINNODE   =  DMG            ; /* Accept grant from CPU                              */
+
+PINNODE   =  IACK0          ; /* IACK  statemachine                                 */
+PINNODE   =  IACK1          ; /* "                                                  */
+PINNODE   =  IACK2          ; /* "                                                  */
+PINNODE   =  IACK3          ; /* "                                                  */
+
+PINNODE   =  WEROM          ; /* Bit0 of LTC Register to write enable the bootrom   */
+PINNODE   =  RPLY           ; /* Internal BRPLY synced with CLK for statemachine    */
+PINNODE   =  SACK           ; /* Internal BSACK synced with CLK for statemachine    */
+PINNODE   =  ASSEVENT;
+PINNODE   =  TIMEOUT;
+PINNODE   =  EXTIO;
+PINNODE   =  DRPLY;
+
+/*
+	Field Definitions
+ */
+FIELD COUNT   = [CNT7..0];
+FIELD QBUS    = [QBUS2..0];
+FIELD IACK    = [IACK3..0];
+FIELD DMA     = [DMA2..0];
+FIELD LAIO    = [LAIO3..0];
+FIELD LBS     = [LBS1..0];
+
+/*------------------------------------------------------------------------------*/
+/*
+	Cycle Decoder
+ */
+$DEFINE AIONIO      'b'1111
+$DEFINE AIOGPREAD   'b'1110
+$DEFINE AIOIACK     'b'1101
+$DEFINE AIOGPWRITE  'b'010x
+$DEFINE AIOWRITE    'b'00xx
+$DEFINE AIOWRITEL   'b'00x1
+$DEFINE AIOWRITEU   'b'001x
+$DEFINE AIOWRITEW   'b'0011
+$DEFINE AIOREAD     'b'10xx
+$DEFINE AIOREADDMA  'b'100x
+$DEFINE AIORMWLOCK  'b'1010
+
+$DEFINE BSMEM       'b'00
+$DEFINE BSSYS       'b'01
+$DEFINE BSEXT       'b'10
+$DEFINE BSINT       'b'11
+
+LAIO0.d       =  AIO3 &  AIO2         &  AIO0     /* NIO + IACK                    */
+              #  AIO3 &  AIO2 & !AIO1 & !AIO0     /* Instruction Stream Read Rqst  */
+              # !AIO3 & !AIO2 &  AIO1 & !DAL0.io  /* Write Lower Byte              */
+              # !AIO3 & !AIO2 & !AIO1;            /* Write Word                    */
+
+LAIO1.d       =  AIO3 &  AIO2 &  AIO1             /* NIO + GPREAD                  */
+              #  AIO3 & !AIO2 &  AIO1 & !AIO0     /* RMW with Bus Lock             */
+              # !AIO3 & !AIO2 &  AIO1 &  DAL0.io  /* Write Upper Byte              */
+              # !AIO3 & !AIO2 & !AIO1;            /* Write Word                    */
+
+LAIO2.d       =  AIO3 &  AIO2 &  AIO1		  /* NIO + IACK                    */
+              #  AIO3 &  AIO2         &  AIO0	  /* NIO + GPREAD                  */
+              # !AIO3 &  AIO2 & !AIO1;		  /* GPWRITE                       */
+
+LAIO3.d       =  AIO3;
+
+LAIO.ck       =  ALE;
+
+LBS.d         = [BS1..0];
+LBS.ck        =  ALE;
+
+/*------------------------------------------------------------------------------*/
+/*
+	Latch Enable
+
+	Memory address A1..A15 is latched into two 74HCT574. When the CPU accesses
+	memory we must latch DAL1..15 using ALE. 
+	
+	During DMA the CPU data/address DAL0..15 is tri-stated and the address 
+	from the DMA device during address phase must be latched using BSYNC.
+	
+	LE also latches the addresses during CPU access into the two 74HCT652 
+	bus drivers. During access to external IO registers this address will
+	later be used on the QBUS during the address phase.
+	
+ */
+LE            =  ALE
+              #  BSYNC.io &  DMAACT;
+
+/*------------------------------------------------------------------------------*/
+/*
+	Rev 03: A21 is no longer handled in the CPLD. It is latched together
+	with A16..A20 in the spare bits of U16 (CPU, DAL21) and U13 (DMA, BA21)
+	and decoded by the external 74HC138 together with MEMCE.
+	
+	For CPU byte writes we already included A0 in the local AIO codes and
+	we only need to store BA0 for DMA byte transfers which is available
+	at DAL0 during the DMA address phase.
+*/
+LBA0.d        =  DAL0.io;
+LBA0.ck       =  BSYNC.io;
+
+/*------------------------------------------------------------------------------*/
+/*
+	Instead of storing the IO address bits A0..12 and decode them later
+	we decode the address and latch the decoded states for each each local
+	device. 
+ */
+KW11.d        = [DAL12..1].io:['o'177546];
+KW11.ck       =  ALE;
+
+MAINT.d       = [DAL12..1].io:['o'177750];
+MAINT.ck      =  ALE;
+
+PUP.d         =  [DAL7..0].io:['o'000]
+              #  [DAL7..0].io:['o'002];
+PUP.ck        =   ALE;
+
+$IFDEF CONFIG_ROM
+LROM.d        = [DAL12..0].io:['o'173xxx]
+              # [DAL12..0].io:['o'165xxx];
+LROM.ck       =  ALE;
+$ENDIF
+
+$IFDEF CONFIG_CON
+LCON.d        = [DAL12..0].io:['o'17756x];
+LCON.ck       =  ALE;
+$ENDIF
+
+$IFDEF CONFIG_SLU
+LSLU.d        = [DAL12..0].io:['o'17650x];
+LSLU.ck       =  ALE;
+$ENDIF
+
+$IFDEF CONFIG_TOY
+TOY.d         = [DAL12..1].io:['o'177526];
+TOY.ck        =  ALE;
+$ENDIF
+
+/*------------------------------------------------------------------------------*/
+/*
+	Memory Control Signals. The DCJ11 expects a byte writable 16-bit memory.
+	The design uses the same approach as the PDP-11/93 which used fast SRAM.
+	
+	Memory read cycles are non-stretched by default and finished after four
+	clock cycles. Initially this was equivalent to a cache hit. However as
+	the whole memory is fast enough we do not need to assert MISS as the
+	complete memory is as fast as a cache HIT.
+	
+	Memory write cycles are stretched by default. The minimal scretched
+	cycle takes eight clock cycles. Again as the memory is fast enough we
+	do not need to add any additional cycle and can immediately signal the
+	DCJ11 that a memory write can complete within eight clock cycles (see CONT)
+
+	When the DMA is active the bus device can control the memory by using the
+	bus signals BSYNC, BDIN, BDOUT and BWTBT.
+
+	Rev 03: The memory is built from 8x AS6C4008 (512Kx8). A 74HC138
+	decodes MEMCE, A21 and A4 into four bank selects, and a 74HC32 per
+	chip combines the bank select with /LB or /UB into the chip /CE. This
+	gives the same byte-enable behaviour as BLE/BHE of the CY62167.
+
+	WE	Write Enable, asserted during write cycles
+	OE	Output Enable, asserted during read cycles
+	MEMCE	Memory Request, asserted during memory read/writes (G1 of 74HC138)
+	LB	Lower Byte Enable for RAM 
+	UB 	Upper Byte Enable for RAM 
+ */
+MEMCE         = !DMAACT &  LBS:[BSMEM] &  LAIO:[AIOREAD]
+              # !DMAACT &  LBS:[BSMEM] &  LAIO:[AIOWRITE]
+              #  DMAACT &  BSYNC.io;
+
+OE            = !DMAACT &  LAIO:[AIOREAD]   &  BUFCTL
+              #  DMAACT &  BSYNC.io         &  BDIN.io;
+
+WE            = !DMAACT &  LAIO:[AIOWRITE]  & !BUFCTL      &  SCTL
+              #  DMAACT &  BSYNC.io         &  BDOUT.io;
+/*
+WE            = !DMAACT &  LBS:[BSMEM] &  LAIO:[AIOWRITE]  & !BUFCTL      &  SCTL
+              # !DMAACT &  LBS:[BSEXT] &  LAIO:[AIOWRITEW] & !BUFCTL      &  SCTL
+              # !DMAACT &  LBS:[BSEXT] &  LAIO:[AIOWRITEL] & !BUFCTL      &  SCTL
+              #  DMAACT &  BSYNC.io         &  BDOUT.io;
+*/
+		
+LB            = !DMAACT &  LAIO:[AIOREAD]   &  BUFCTL
+              # !DMAACT &  LAIO:[AIOWRITEL] & !BUFCTL      &  SCTL
+              #  DMAACT &  BDIN.io
+              #  DMAACT &  BDOUT.io         &  BWTBT.io    & !LBA0
+              #  DMAACT &  BDOUT.io         & !BWTBT.io;
+
+UB            = !DMAACT &  LAIO:[AIOREAD]   &  BUFCTL
+              # !DMAACT &  LAIO:[AIOWRITEU] & !BUFCTL      &  SCTL
+              #  DMAACT &  BDIN.io
+              #  DMAACT &  BDOUT.io         &  BWTBT.io    &  LBA0
+              #  DMAACT &  BDOUT.io         & !BWTBT.io;
+
+/*------------------------------------------------------------------------------*/
+/*
+	On-Board IO
+
+	CON	Console
+	SLU	Serial Line Unit
+	ROM	Boot ROM
+
+	Boot ROM uses two AT28C64 8kbyte EEPROM. After power-up, reset and RESET
+	the Boot ROM is write protected. You can write enable the EEPROM by writing
+	Bit0 of the LTC register. 
+	Note as we share WE we must sure to select the DC319 for console and
+	serial line only when the low byte is written either via word or 
+	byte writes. 
+ */
+$IFDEF CONFIG_ROM
+ROM           =  LROM   &  LBS:[BSEXT]      &  STRB        & LAIO:[AIOREAD]
+              #  LROM   &  LBS:[BSEXT]      &  STRB        & LAIO:[AIOWRITEW] & WEROM;
+$ELSE
+ROM           = 'b'0;
+$ENDIF
+
+$IFDEF CONFIG_SLU
+SLU           =  LSLU   &  LBS:[BSEXT]      &  STRB        & LAIO:[AIOREAD]
+              #  LSLU   &  LBS:[BSEXT]      &  STRB        & LAIO:[AIOWRITEL];
+$ELSE
+SLU           = 'b'0;
+$ENDIF
+
+$IFDEF CONFIG_CON
+CON           =  LCON   &  LBS:[BSEXT]      &  STRB        & LAIO:[AIOREAD]
+              #  LCON   &  LBS:[BSEXT]      &  STRB        & LAIO:[AIOWRITEL];
+$ELSE
+CON           = 'b'0;
+$ENDIF
+
+/*
+	In case of external registers we need to distinguish local registers
+	from registers on the Q-BUS 64. The maintenance register is not
+	included as this is a system register and not an external register
+	
+	We use the inverted signal EXTIO so we can add options using APPEND.
+	WinCUPL will then optimize the signal and use positive logic.
+
+ */
+!EXTIO        =  KW11;
+
+$IFDEF CONFIG_ROM
+APPEND
+!EXTIO        =  LROM;
+$ENDIF
+
+$IFDEF CONFIG_CON
+APPEND
+!EXTIO        =  LCON;
+$ENDIF
+
+$IFDEF CONFIG_SLU
+APPEND
+!EXTIO        =  LSLU;
+$ENDIF
+
+$IFDEF CONFIG_TOY
+APPEND
+!EXTIO        =  TOY;
+$ENDIF
+
+/*------------------------------------------------------------------------------*/
+/*
+	CPU Control Signals
+	
+	Clock cycle Counter, used to generate the ABORT and terminate cycles to
+	non-existant memory. This is just a normal 8-bit binary counter. Q-Bus
+	timeout is defined to be somewhere between 8-10usec. At 18MHz this
+	corresponds to a clock count of 144 to 180. At 22MHz this correpsonds
+	to a clock count of 176 to 240. The exact value is not important. 
+	The counter counts up to 'h'F0 and then stops.
+ */
+COUNT.ck      =  CLK;
+COUNT.ar      = !STRB;
+
+CNT0.t        = !TIMEOUT;
+CNT1.t        =  CNT0;
+CNT2.t        =  CNT0 &  CNT1;
+CNT3.t        =  CNT0 &  CNT1 &  CNT2;
+CNT4.t        =  CNT0 &  CNT1 &  CNT2 &  CNT3;
+CNT5.t        =  CNT0 &  CNT1 &  CNT2 &  CNT3 &  CNT4;
+CNT6.t        =  CNT0 &  CNT1 &  CNT2 &  CNT3 &  CNT4 &  CNT5;
+CNT7.t        =  CNT0 &  CNT1 &  CNT2 &  CNT3 &  CNT4 &  CNT5 &  CNT6;
+
+TIMEOUT       =  CNT4 &  CNT5 &  CNT6 &  CNT7;
+
+/*
+	MISS	Rev 03: not used, the full 4Mbyte is always installed and the
+		DCJ11 MISS input is pulled up on the PCB
+	DV	Data Valid is needed to latch slow data reads to the CPU
+	ABORT	Abort input to signal the CPU that an access error occurred
+	CONT	Signal the CPU to continue with the transaction
+
+	Rev 03: with 4Mbyte installed there is no non-existant memory in the
+	memory bank and MISS is no longer required.
+ */
+
+/*
+	Data Valid latches the data into the CPU. DV must only be asserted if
+	valid data is present on the bus. This is the case for GPREAD, IACK
+	and IO Register reads. In case of memory reads, in our case cache hits,
+	data has already been latched into the CPU at T3.
+	
+	2017-08-03 the falling edge of DV is used to latch the data into the CPU
+	see timing in Appendix B of DCJ11 Users Guide.
+	
+	We must not assert DV during memory reads as these cycles may be used
+	for DMA and therefore the data during the non-stretched part is the 
+	only one that must be latched. We know that R-M-W cycles with bus lock
+	are stretched, but the value latched during the non-stretched part is
+	correct and we do not need to latch the data again in the stretched 
+	part of these cycles. 
+*/
+DV            = LAIO:[AIOGPREAD] & SCTL
+              # LAIO:[AIOIACK]                /* &  BUFCTL &  SCTL*/
+              # LAIO:[AIOREAD]   & LBS:[BSEXT]/* &  BUFCTL &  SCTL*/;
+
+/*
+	When a cycle is not finished by an internal or external event the counter
+	will eventually reach the time-out value. In this case we assert ABORT to
+	inform the CPU that no device has responded to the address. We still have
+	to assert CONT, but the ABORT input informs the CPU that there was no
+	response from the device selected. Must only be asserted when SCTL is asserted.
+ */
+ABORT         =  TIMEOUT & SCTL;
+
+/*
+	In case of stretched cycles the CPU requires CONT to be asserted to finish
+	the cycle. We need to cover all cases where the CPU might wait, else the 
+	system will hang forever. Here we assert CONT for all cases we know that
+	we do not need to wait for external data sources. In those cases CONT will
+	be asserted in the state machines that deal with external sources.
+*/
+CONT          = LAIO:[AIOGPREAD]			/* GPREAD	*/
+              # LAIO:[AIOGPWRITE]			/* GPWRITE	*/
+              # LAIO:[AIOWRITE]   & LBS:[BSMEM]
+              # LAIO:[AIORMWLOCK] & LBS:[BSMEM]
+              # LAIO:[AIOREAD]    & LBS:[BSSYS]
+              # LAIO:[AIOWRITE]   & LBS:[BSSYS]
+              # LAIO:[AIOREAD]    & LBS:[BSEXT] &  SCTL   & !EXTIO
+              # LAIO:[AIOWRITE]   & LBS:[BSEXT] &  SCTL   & !EXTIO
+              # LAIO:[AIOREAD]    & LBS:[BSINT]
+              # LAIO:[AIOWRITE]   & LBS:[BSINT]
+              # TIMEOUT                         &  SCTL;
+/*
+	Rev 03: HALT is no longer driven by the CPLD. A jumper on the PCB
+	connects the DCJ11 HALT input either to DC319 BRK_IRQ (break = halt)
+	or to GND.
+ */
+
+/*------------------------------------------------------------------------------*/
+/*
+	GPWRITE
+	
+	100	Acknowledge EVENT          
+	014	Assert Bus RESET signal    
+	214	Negate Bus RESET signal    
+	034	Exit from Console ODT      
+	234	Entry into Console ODT     
+	140	Acknowledge PWRF       
+
+	The following GPWRITE codes are not decoded
+
+	003	Write FPA data
+	220	Microcode Test 1 passed
+	224	Microcode Test 2 passed
+	230	Microcode Test 3 passed
+
+ */
+ASSEVENT.ck   =  ALE;
+ASSEVENT.d    = !AIO3 &  AIO2 & !AIO1 &  AIO0 & [DAL7..0].io:['o'100];
+
+/*
+	To avoid CUPL using two macro-cells for latched inverted outputs
+	we invert the data for ODT. In this case ODT will be de-asserted
+	when we enter console ODT and asserted when exiting console ODT
+	so we can make use of the higher drive capabilites of a low output
+	to drive the ODT LED.
+ */
+ODT.ck        =  ALE;
+ODT.ce        = !AIO3 &  AIO2 & !AIO1 &  AIO0 & [DAL6..0].io:['o'034];
+ODT.d         = !DAL7.io;
+/*
+	INIT is required by the DC319 as a positive signal. Rev 03: the bus
+	signal /BINIT is generated from INIT by an external open collector
+	NAND (74LS38) with both inputs tied to INIT.
+ */
+INIT.ck       =  ALE;
+INIT.ce       = !AIO3 &  AIO2 & !AIO1 &  AIO0 & [DAL6..0].io:['o'014];
+INIT.d        = !DAL7.io;
+
+/*------------------------------------------------------------------------------*/
+/*
+	Power-up configuration
+	
+	Power-up configuration is read by the CPU using a GPREAD of either
+	address 0 or 2. As we have no FPU, the CPU will never use addresses
+	1 and 3, so we can safely ignore the GPRREAD address.
+	
+	Note that DAL0 will be a copy of BPOK which is typically just tied
+	via a resistor to VCC, but could be used by a device on the QBUS to
+	delay the boot process in order to get ready itself.
+	
+	BATTOK output of the DS1315 is used to select between standard
+	boot mode and power fail recovery.
+	
+	If a different boot behaviour is required you need to adjust 
+	the equations that generat DAL1 and DAL2.
+
+	+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+	|B15|B14|B12|B12| 0 | 0 | 0 |FPA|mod|mod|mod|mod|HLT|PU |PU |POK|
+	+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+	\______________/      |   |   | \_______________/ | \_______/ |
+	        |             |   |   |           |       |     |     |
+	        v      	      |   |   |           |       |     |     |
+	Boot address   	      |   |   |           |       |     |     |
+	reserved MBZ <--------+   |   |           |       |     |     |
+	UNIBus Adapter <----------+   |           |       |     |     |
+	FPA Present <-----------------+           |       |     |     |
+	Module ID <-------------------------------+       |     |     |
+	Halt option (0=ODT, 1=Trap 4) <-------------------+     |     |
+	Power Up mode <-----------------------------------------+     |
+	Power OK <----------------------------------------------------+
+
+	Power Up Mode	Description
+	Bit2	Bit1
+	 0	 0	PC at 24, PS at 26
+	 0	 1	ODT
+	 1	 0	PC=173000, PS=340
+	 1	 1	User Bootstrap, PS=340
+
+ */
+/*
+	Rev 03: DAL13..15 are driven to 0 by an external 74HC126 enabled by
+	DALOE. DAL8 is not driven during TOY reads, see TOY section.
+ */
+[DAL12..0]    = 'b'0000000000000;
+
+DALOE         =  LAIO:[AIOGPREAD] &  PUP &  BUFCTL;
+
+APPEND
+DAL0          =  LAIO:[AIOGPREAD] &  PUP &  BPOK;
+
+APPEND
+/*DAL1          =  LAIO:[AIOGPREAD] &  PUP & !BATTOK;*/
+DAL1          =  LAIO:[AIOGPREAD] &  PUP;
+
+[DAL7..0].oe  =  DALOE;
+[DAL12..9].oe =  DALOE;
+$IFDEF CONFIG_TOY
+TOYRD         =  LAIO:[AIOREAD]   & TOY  &  LBS:[BSEXT];
+DAL8.oe       =  DALOE & !TOYRD;
+$ELSE
+DAL8.oe       =  DALOE;
+$ENDIF
+
+/*------------------------------------------------------------------------------*/
+/*
+	Line Time Clock and ROM Write Enable.
+	
+	Note we use inverted config for the EVENT flip-flop to avoid that CPUL
+	uses an additional MC
+ */
+
+APPEND
+DALOE         =  LAIO:[AIOREAD]   & KW11 &  BUFCTL & LBS:[BSEXT];
+
+APPEND
+DAL6          =  LAIO:[AIOREAD]   & KW11 &  LTCIE;
+
+APPEND
+DAL7          =  LAIO:[AIOREAD]   & KW11 &  LTCSET;
+
+LTCIE.ck      =  LAIO:[AIOWRITEL] & KW11 & !SCTL   & LBS:[BSEXT];
+LTCIE.d       =  DAL6.io;
+LTCIE.ar      =  INIT;
+
+LTCSET.ck     =  CLOCK;
+LTCSET.d      = 'b'1;
+LTCSET.ar     =  INIT
+              #  LAIO:[AIOWRITEL] & KW11 & !SCTL   & LBS:[BSEXT];
+
+EVENT.ck      =  CLOCK;
+EVENT.d       = !LTCIE;
+EVENT.ap      =  ASSEVENT &  SCTL
+              #  INIT;
+
+WEROM.ck      =  LAIO:[AIOWRITEL] & KW11 & !SCTL   & LBS:[BSEXT];
+WEROM.d       =  DAL0.io;
+WEROM.ar      =  INIT;
+
+/*------------------------------------------------------------------------------*/
+/*
+	Power Fail
+
+	Rev 03: removed. Without battery backed memory a power fail restart is
+	not possible. The DCJ11 PWRF input is pulled up (inactive) on the PCB.
+ */
+
+/*------------------------------------------------------------------------------*/
+/*
+	Maintenance Register	
+
+	Note the maintenance register is a system register and is mostly
+	identical to the power-up configuration register.
+
+                                          7   6   5   4   3   2   1   0
+	+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+	|B15|B14|B12|B12| 0 | 0 | 0 |FPA|mod|mod|mod|mod|HLT|PU |PU |POK|
+	+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+	\______________/ \_____/  |   | \_______________/ | \_______/ |
+	        |           |     |   |         |         |     |     |
+	        v      	    |     |   |         |         |     |     |
+	Boot address   	    |     |   |         |         |     |     |
+	reserved MBZ <------+     |   |         |         |     |     |
+	UNIBus Adapter <----------+   |         |         |     |     |
+	FPA Present <-----------------+         |         |     |     |
+	Module ID <-----------------------------+         |     |     |
+	Halt option (0=ODT, 1=Trap 4) <-------------------+     |     |
+	Power Up mode <-----------------------------------------+     |
+	Power OK <----------------------------------------------------+
+
+	Power Up Mode	Description
+	Bit2	Bit1
+	 0	 0	PC at 24, PS at 26
+	 0	 1	ODT
+	 1	 0	PC=173000, PS=340
+	 1	 1	User Bootstrap, PS=340
+
+	KDJ11 modules have an ID in bits 4..7 of the maintenance register. 
+	The default is that we identify ourselves as 11/73A in case no TOY
+	is configured and as 11/93 in case TOY is configured and we have
+	a DS1315 installed. Many OS will take the time and date from the TOY
+	if present, but only if the module has identified itself as a 11/93.
+
+	Module		ID	Name/Model
+	KDJ11-A 	0b0001	11/73A	
+	KDJ11-B 	0b0010	11/73B	11/83	11/84
+	KDJ11-D/S 	0b0100	11/53	11/53+
+	KDJ11-E		0b0101	11/93	11/94
+ */
+APPEND
+DALOE         =  LAIO:[AIOREAD] &   MAINT &  BUFCTL &  LBS:[BSSYS];
+
+APPEND
+DAL0          =  LAIO:[AIOREAD]  &  MAINT &  BPOK;
+
+/*
+	Rev 03: no battery backed memory, BATTOK removed. Bit 1 is constant 1
+	so the maintenance register shows the same power-up mode (ODT) as the
+	power-up configuration read by GPREAD.
+ */
+APPEND
+DAL1          =  LAIO:[AIOREAD]  &  MAINT;
+
+/*
+	Module ID is 11/73 without TOY and 11/93 with TOY
+ */
+APPEND
+DAL4          =  LAIO:[AIOREAD]  &  MAINT;
+
+$IFDEF CONFIG_TOY
+APPEND
+DAL6          =  LAIO:[AIOREAD]  &  MAINT;
+$ENDIF
+
+/*------------------------------------------------------------------------------*/
+/*
+	Time of Year
+
+	This logic is based on the CPLD TOY-64.PLD, the DS1215/DS1315 test
+	card for the QBUS-64. For more information see the design file.
+
+	NOTE: There is no need for TOYOE and TOYWE this is just for historical
+	reasons in previous use of a DS1215/DS1315. It should be sufficient
+	to only provide TOYCE and use OE and WE used for onboard IO and memory.
+	This could save some macro cells and pins of the CPLD
+
+ */	
+
+/*
+	Rev 03: D and Q of the DS1315 are connected directly to DAL8. The DS1315
+	only drives Q while TOYCE and OE are both asserted. The CPLD does not
+	drive DAL8 during TOY reads (see DAL8.oe) but still drives the other
+	DAL bits to 0.
+ */
+$IFDEF CONFIG_TOY
+TOYCE         =  LAIO:[AIOREAD]   & TOY  &  SCTL   & LBS:[BSEXT]
+              #  LAIO:[AIOWRITEU] & TOY  &  SCTL   & LBS:[BSEXT];
+
+APPEND
+DALOE         =  LAIO:[AIOREAD]   & TOY  &  BUFCTL & LBS:[BSEXT];
+
+/*
+TOYOE         =  LAIO:[AIOREAD]   & TOY  &  STRB   & LBS:[BSEXT];
+
+TOYWE         =  LAIO:[AIOWRITE]  & TOY  & !SCTL;
+ */
+$ENDIF
+
+
+/*------------------------------------------------------------------------------*/
+/*
+	Synchronized Inputs from the Q-Bus
+	
+	Signals used as status inputs to state machines must be synched to 
+	avoid meta states. 
+
+ */
+ 
+PINNODE       =  RRPLY;
+RRPLY.d        =  BRPLY.io;
+RRPLY.ck       =  CLK;
+RRPLY.ar       =  INIT;	/* 25-10-2026 */
+
+RPLY.d        =  RRPLY.io;
+RPLY.ck       =  CLK;
+RPLY.ar       =  INIT;	/* 12-05-2026 */
+
+SACK.d        =  BSACK.io;
+SACK.ck       =  CLK;
+SACK.ar       =  INIT;	/* 12-05-2026 */
+/*
+	Rev 05/06, 2026-12-30: ignore short disturbances on BSACK
+
+	The DMA ended when a single sample of BSACK was false. When a DMA
+	device drives many address lines low at once, BSACK can be disturbed
+	for a moment. The CPU then ended the DMA while the device was still
+	waiting for BRPLY. Now BSACK must be false for three samples in a row.
+ */
+PINNODE       =  SACK2;
+PINNODE       =  SACK3;
+
+SACK2.d       =  SACK;
+SACK2.ck      =  CLK;
+SACK2.ar      =  INIT;
+
+SACK3.d       =  SACK2;
+SACK3.ck      =  CLK;
+SACK3.ar      =  INIT;
+/*------------------------------------------------------------------------------*/
+/*
+	DMA State Machine
+	
+	Note that if DMR is asserted the CPU will grant the request in this case MAP 
+	will be asserted after ALE is asserted.
+
+	As a result non-stretched CPU cycles will be stretched, like the NIO or
+	fast memory READ cycles. You could as well add a DMA to other read cycles
+	but this means that we have to wait for stretched cycles to finish and 
+	add DMA to them. It is much simler to add DMA only to cycles that are
+	stretched because of DMR and would otherwise be non-stretched. In other
+	words we only add DMA to normally non-stretched cycles that have already
+	completed during the non-stretched part and now are stretched because of
+	DMR and where is no more interaction with the DCJ11 necessary.
+
+ */
+DMA.ck        =  CLK;
+DMA.ar        = !STRB;
+
+BDMGO.ck      =  CLK;
+BDMGO.ar      = !STRB;
+
+DMAACT.ck     =  CLK;
+DMAACT.ar     = !STRB;
+
+PINNODE       =  RDMEM;
+
+RDMEM.ar      = !STRB;
+RDMEM.ap      =  DMAACT & BDIN.io;
+RDMEM.ck      = 'b'0;
+RDMEM.d       = 'b'0;
+
+DMG.ck        =  CLK;
+DMG.d         =  MAP  & LAIO:[AIOREADDMA] & LBS:[BSMEM]
+              #  MAP  & LAIO:[AIONIO];
+
+DMG.ar        =  INIT;	/* 12-05-2026 */
+
+SEQUENCE  DMA {
+/*	present 'd'xx if                          next 'd'xx out               */
+/*
+	On every cycle we proceed to state 2, note that the state machine
+	state is always one state behind the clock states T0, T1 etc.
+ */
+ 	PRESENT 'd'0                              NEXT 'd'1;
+ 	PRESENT 'd'1                              NEXT 'd'2;
+/*
+	MAP reflects DMR status tSD nanoseconds after STRB is asserted, which is
+	at the end of T2, and hence DMG is stable in T3, aka state 2, in case no
+	DMA has been requested we now stay in sate 2 until the CPU cycle ends.
+	If a DMA has been requested we assert BDMGO so the requesting device can
+	start DMA
+ */
+ 	PRESENT 'd'2  IF !DMG                     NEXT 'd'3;
+ 	              IF  DMG                     NEXT 'd'4  OUT DMAACT OUT BDMGO;
+/*
+	Wait loop if no DMA requested avoid catching DMG 
+ */
+        PRESENT 'd'3                              NEXT 'd'3;
+/*
+	The device nearest to the CPU sees BDMGO it will assert SACK. Therefore
+	we wait for SACK to be asserted. When SACK is asserted we de-assert
+	BDMGO and assert DMAACT which signals internally that a DMA is active.
+ */
+ 	PRESENT 'd'4  IF !SACK                    NEXT 'd'4  OUT DMAACT OUT BDMGO;
+ 	              IF  SACK                    NEXT 'd'5  OUT DMAACT OUT BDMGO;
+/*
+	DMA is active and we wait for SACK to be de-asserted so we can
+	deassert DMAACT and continue
+ */
+        PRESENT 'd'5  IF  SACK # SACK2 # SACK3   NEXT 'd'5  OUT DMAACT;
+                      IF !SACK & !SACK2 & !SACK3 NEXT 'd'6;
+/*
+	At Phase 5 we assert CONT to have the CPU finish it's cycle
+ */
+ 	PRESENT 'd'6  OUT CONT;                   NEXT 'd'6;
+}
+/*
+	During DMA the on-board memory is the slave device and hence we
+	need to reply to data in or data out requests with BRPLY.
+
+ */
+DRPLY.ck      =  CLK;
+DRPLY.d       =            BSYNC.io  &  BDOUT.io
+              #            BSYNC.io  &  BDIN.io;
+DRPLY.ar      = !STRB;
+
+BRPLY         =  DMAACT &  DRPLY;
+
+/*------------------------------------------------------------------------------*/
+/*
+	Interrupt Section
+
+	DC319 Interrupt Controller / Vector
+ */
+RXIRQC.d      = 'b'0;
+RXIRQC.ck     =  RCVIRQC;
+RXIRQC.ap     =  RXACKC  &  IAKO;
+RXIRQC.ar     =  INIT;
+
+RXACKC.d      = !RXIRQC  &  RCVIRQC;
+RXACKC.ck     =  DIN;
+RXACKC.ar     =  INIT;
+
+TXIRQC.d      = 'b'0;
+TXIRQC.ck     =  XMTIRQC;
+TXIRQC.ap     =  TXACKC  &  IAKO & !RXACKC;
+TXIRQC.ar     =  INIT;
+
+TXACKC.d      = !TXIRQC  &  XMTIRQC;
+TXACKC.ck     =  DIN;
+TXACKC.ar     =  INIT;
+
+RXIRQA.d      = 'b'0;
+RXIRQA.ck     =  RCVIRQA;
+RXIRQA.ap     =  RXACKA  &  IAKO & !RXACKC & !TXACKC;
+RXIRQA.ar     =  INIT;
+
+RXACKA.d      = !RXIRQA  &  RCVIRQA;
+RXACKA.ck     =  DIN;
+RXACKA.ar     =  INIT;
+
+TXIRQA.d      = 'b'0;
+TXIRQA.ck     =  XMTIRQA;
+TXIRQA.ap     =  TXACKA  &  IAKO & !RXACKC & !TXACKC & !RXACKA;
+TXIRQA.ar     =  INIT;
+
+TXACKA.d      = !TXIRQA  &  XMTIRQA;
+TXACKA.ck     =  DIN;
+TXACKA.ar     =  INIT;
+
+APPEND
+[DAL12..0]    =  IAKO &  RXACKC                               &  RXVECTORC
+              #  IAKO & !RXACKC &  TXACKC                     &  TXVECTORC
+              #  IAKO & !RXACKC & !TXACKC &  RXACKA           &  RXVECTORA
+              #  IAKO & !RXACKC & !TXACKC & !RXACKA &  TXACKA &  TXVECTORA;
+
+/*
+	Interrupt and Interrupt Statemachine
+
+	Rev 03: ONBIRQ only carries the on-board DC319 requests. The Q-Bus
+	requests are combined on the PCB with a 74HC00:
+		IRQ0 = NAND(/ONBIRQ, /BIRQ4)
+		IRQ1 = NAND(/BIRQ5,  /BIRQ5)
+ */
+ONBIRQ        = !RXIRQC &  RCVIRQC
+              # !TXIRQC &  XMTIRQC
+              # !RXIRQA &  RCVIRQA
+              # !TXIRQA &  XMTIRQA;
+
+IACK.ar       = !STRB;
+IACK.ck       =  CLK;
+
+IAKO.ar       = !STRB;
+IAKO.ck       =  CLK;
+
+DIN.ar        = !STRB;
+DIN.ck        =  CLK;
+
+IACKIO        =  LAIO:[AIOIACK];
+
+IAKI          =  RXACKC 
+              #  TXACKC
+              #  RXACKA
+              #  TXACKA;
+
+SEQUENCE IACK {
+	/*
+		State 0 - Clock T1
+
+	 */
+	PRESENT 'd'0 IF !IACKIO                 NEXT 'd'0;
+	             IF  IACKIO                 NEXT 'd'1  OUT DIN;
+	/*
+		State 1 - Clock T2
+	 */
+	PRESENT 'd'1                            NEXT 'd'2  OUT DIN;
+	/*
+		State 2 - Clock T3
+	 */
+	PRESENT 'd'2                            NEXT 'd'3  OUT DIN;
+	/*
+		State 3 - Clock T4
+		
+		DIN has latched all pending interrupts. If IAKI is
+		asserted then we have a onboard interrupt and need to
+		activate DALOE to present the interrupt and CONT to
+		finish the cycle. IAKO is asserted to either enable
+		BIAKO in case this is an external interrupt or to
+		select the vector of a local interrupt if this is an
+		onboard interrupt.
+		
+	 */
+	PRESENT 'd'3  IF !IAKI                  NEXT 'd'5  OUT DIN OUT IAKO;
+	              IF  IAKI                  NEXT 'd'4  OUT DIN OUT IAKO;
+	
+	/*
+		State 4 - Clock T4
+		
+		We have an onboard interrupt so we enable the output of the
+		data bus to present the vector and CONT to finish the cycle
+		as soon as possible. We stay in this state until STRB will
+		will be de-asserted and reset the state machine.
+	 */
+	PRESENT 'd'4  OUT CONT  OUT DALOE;      NEXT 'd'4  OUT DIN OUT IAKO;
+	
+	/*
+		State 5 - Clock T4
+		
+		In case we have an external interrupt we need to wait
+		for BRPLY.
+	 */
+	PRESENT 'd'5                            NEXT 'd'6  OUT DIN OUT IAKO;
+	/*
+		State 6 - Clock T4
+	 */
+	PRESENT 'd'6  IF !RPLY.io               NEXT 'd'6  OUT DIN OUT IAKO;
+	              IF  RPLY.io               NEXT 'd'7  OUT DIN OUT IAKO;
+	/*
+		State 7	- Clock T4, T5, T6
+	 */
+	PRESENT 'd'7  OUT  CONT;  IF  SCTL      NEXT 'd'7  OUT DIN OUT IAKO;
+	                          IF !SCTL      NEXT 'd'8;
+	/*
+		State 8 - Clock T4, T5, T6, T7
+	 */
+	PRESENT 'd'8                OUT  CONT;  NEXT 'd'8;
+}
+
+BIAKO         =  IAKO & !RXACKC & !TXACKC & !RXACKA & !TXACKA;
+/*
+	When reading the interrupt vector we need to assert either BDIN in case
+	the vector is read from a device on the QBUS64. In case the vector is
+	read from the on-board device interface we need to assert OEON to read
+	the Q-Bus data register in the second CPLD.
+ */
+
+APPEND
+BDIN          =  DIN;
+/*------------------------------------------------------------------------------*/
+/*
+	Q-Bus State Machine
+	
+	Note the signals QSYNC, QADDR and QDATA are only asserted during a Q-Bus
+	cycle and it is secure to use these signals without combining them with
+	other signals.
+ */
+QBUS.ar       = !STRB;
+QBUS.ck       =  CLK;
+
+QSYNC.ar      = !STRB;
+QSYNC.ck      =  CLK;
+
+QADDR.ar      = !STRB;
+QADDR.ck      =  CLK;
+
+QBS7.ar       = !STRB;
+QBS7.ck       =  CLK;
+
+QDATA.ar      = !STRB;
+QDATA.ck      =  CLK;
+
+QBUSIO        = LBS:[BSEXT] &  LAIO:[AIOREAD]   & EXTIO
+              # LBS:[BSEXT] &  LAIO:[AIOWRITE]  & EXTIO;
+
+/*
+	The QBUS state machine will only be used for external registers
+	located on the QUBS. For on-board IO we use the existing logic
+	to finish the the cycle, see definitions of DV and CONT.
+ */
+SEQUENCE QBUS {
+    /*
+	State 0	- CPU Clock T0 and T1
+	During T0 STRB is de-asserted and therefore the state machine is
+	stopped. In T1 STRB is going to be asserted and therefore enables
+	the state machine to proceed.
+	
+	In case the CPU access an external register which is on the QBUS
+	and not an internal device then we start the QBUS state machine.
+	In all other cases we just wait.
+    */
+	PRESENT 'd'0  IF  QBUSIO                  NEXT 'd'1  OUT QADDR OUT QBS7;
+	              DEFAULT                     NEXT 'd'0;
+    /*
+    	State 1 - CPU Clock T2
+	At this state the adresses have already been present for at least one
+	clock cycle, for Q-BUS 64 this is sufficient. Now we assert BSYNC to
+	have the devices on the Q-BUS 64 latch address, BWTBT and BBS7.
+     */
+	PRESENT 'd'1                              NEXT 'd'2  OUT QSYNC OUT QADDR OUT QBS7;
+    /*
+	State 2 - CPU Clock T3
+	After the address phase we start the data phase. QDATA will be used to
+	either assert BDIN or BDOUT
+     */
+	PRESENT  'd'2                             NEXT 'd'3  OUT QSYNC OUT QDATA ;
+    /*
+	State 3 - CPU Clock T4
+	In state 3, equivalent to CPU clock T4, we wait for BRPLY. Note that
+	T4 is actually the clock cycle that is repeated by the DCJ11.
+     */
+	PRESENT 'd'3  IF !RPLY                    NEXT 'd'3  OUT QSYNC OUT QDATA;
+	              IF  RPLY                    NEXT 'd'4  OUT QSYNC OUT QDATA;
+    /*
+    	State 4 - CPU Clock T4+ and T5
+    	When BRPLY has been asserted we need to finish both the DCJ11 and the
+    	QBUS cycle. First we assert CONT, as a result the DCJ11 will de-assert
+    	SCTL and proceed to clock state T5, this will also latch data into the
+    	DCJ11. At the same time we can end the data phase of the QBUS cycle.
+     */
+	PRESENT 'd' 4 OUT CONT; IF  SCTL          NEXT 'd'4  OUT QSYNC OUT QDATA;
+	                        IF !SCTL          NEXT 'd'5  OUT QSYNC;
+    /*
+	State 5 - CPU Clock T6, T7
+	The DCJ11 will continue and eventually proceed to state T7. From state
+	T7 the DCJ11 proceeds to T0 of the next CPU cycle which at the same 
+	time will de-assert STRB and reset the state machine.
+     */
+	PRESENT 'd'5  OUT CONT;                   NEXT 'd'5;
+	
+
+}
+
+BBS7	      =  QBS7;
+
+BSYNC         = !DMAACT &  QSYNC;
+
+/*
+	QDATA is used to gate the Q-Bus control signals BDIN and BDOUT. Note that DV
+	is still using SCTL to latch the data from the BUS to the CPU
+ */
+APPEND
+BDIN          =  LAIO:[AIOREAD]   & LBS:[BSEXT]  &  QDATA;
+      
+BDOUT         =  LAIO:[AIOWRITE]  & LBS:[BSEXT]  &  QDATA;
+
+/*
+	Write / Byte is a multiplexed signal. First it is asserted when a write
+	cycle will follow, this can be latched into the device using BSYNC. After
+	that the signal is asserted if a byte is written and is valid during BDOUT
+ */
+BWTBT         =  QADDR & LAIO:[AIOWRITE]
+              #  QDATA & LAIO:['b'0010]
+              #  QDATA & LAIO:['b'0001];
+
+/*------------------------------------------------------------------------------*/
+/*
+	Bus Driver Signals. The interface between the CPU and the bus uses three
+	74HCT652. This octal bus transceiver/register with register has all the
+	features we need in one package. The A side is connected to the CPU and
+	the B side is connected to the Q-Bus.  
+
+	Signal	Pin	Purpose
+	 LE	 CPAB	Store A side to internal A side latch used for Q-Bus transfers
+	!OEDAL	!OEBA	Output A Enable, Transfer B->A	(Q-Bus->CPU)
+	 OEBUS	 OEAB	Output B Enable, Transfer A->B	(CPU->Q-Bus)
+	 SAB	 SAB	Select data A->B, Low=Real-Time, High=Stored
+
+	For a DATI cycle we need to disable the output of the Q-Bus drivers and
+	enable the drivers on the CPU side.
+
+	For a DATO/B cycle we need to leave the Q-Bus drivers on and the CPU side
+	drivers off but need to switche SAB from latched data to real-time
+
+	For a DMA cycles we need to leave the select signals (SAB) low for
+	real-time data during the whole time. The DMA device will assert first
+	BSYNC (bus side) and we will latch the full 22-bit bus-address into the
+	memory address latch and the CPLD internal latch.
+
+	For this OEDAL must be asserted. If the DMA reads a word from memory we
+	must de-assert OEDAL and assert OEBUS. If the DMA writes a datum to the
+	memory we must leave OEDAL asserted and OEBUS de-asserted.
+
+	For DMA this is equivalent for OEDAL being asserted when BSACK is asserted
+	but BDIN is not asserted. And for OEBUS being asserted when BSACK and BDIN
+	is asserted.
+
+	CPBA and SBA are not used and tied to GND (Low)
+ */
+OEDAL         = !DMAACT & LAIO:[AIOREAD]  & LBS:[BSEXT] &  QDATA
+              # !DMAACT                                 &  DIN   &  BUFCTL & BIAKO
+              #  DMAACT                                 &  BSACK & !RDMEM;
+
+OEBUS         = !DMAACT                                 &  QADDR
+              # !DMAACT & LAIO:[AIOWRITE] & LBS:[BSEXT] &  QDATA
+              #  DMAACT                                 &  BSACK &  RDMEM;
+
+/*
+	Output Enable Extended CPU Address Latch
+ */
+OEX           = !DMAACT                   & LBS:[BSMEM];
+
+/*
+	Rev 03: BA21 is driven by an external 74HC126 gate with its input tied
+	high and enabled by OEBUS. CPU accesses to the Q-Bus are always to the
+	I/O page where A21 = 1.
+ */
+
+/*
+	The only time we need to select the stored data is during the addressing
+	phase of Q-Bus cycles. 
+ */
+SAB           =  QADDR;
+
+
+
