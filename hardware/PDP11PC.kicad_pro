@@ -263,7 +263,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": "001"
+      "sch_revision": "002"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -780,7 +780,7 @@
         "uuid": "d94f9d60-5ece-4752-b49c-b0d1c95f35bc"
       }
     ],
-    "used_designators": "#FLG7,#FLG11-12,#PWR1-9,#PWR13-22,#PWR31-50,#PWR60-61,#PWR63-68,#PWR72-78,#PWR84-206,#PWR211-215,BT1-2,C7-9,C26,C34,C36-46,C54-85,D3-4,J1-5,J10-11,J13,JP1-9,P1,P14,R4-28,SW2-3,U1-11,U13-18,U20-43,Y1-3",
+    "used_designators": "#FLG7,#FLG11-12,#PWR1-9,#PWR13-22,#PWR31-50,#PWR60-61,#PWR63-68,#PWR72-78,#PWR84-206,#PWR211-217,BT1-2,C7-9,C26,C34,C36-46,C54-85,D3-4,J1-5,J10-11,J13,JP1-9,P1,P14,R4-30,SW2-3,U1-11,U13-18,U20-43,Y1-3",
     "variants": []
   },
   "sheets": [

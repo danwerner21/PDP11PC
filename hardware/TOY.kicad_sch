@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "PDP11PC ")
-		(date "2026-12-25")
-		(rev "001")
+		(date "2026-12-31")
+		(rev "002")
 		(comment 1 "https://github.com/danwerner21/PDP11PC")
 		(comment 2 "Through hole revision by Dan Werner")
 		(comment 3 "DCJ11 CPU and ATF1508 CPLD")
@@ -4470,7 +4470,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.01 uF"
+		(property "Value" "470 pF"
 			(at 191.008 94.234 0)
 			(show_name no)
 			(do_not_autoplace no)

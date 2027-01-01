@@ -2,7 +2,7 @@
 
 A through-hole, hand-solderable PDP-11 mainboard in the microATX size (244 × 244 mm). It puts the DCJ11-based [Modular PDP-11/Hack CPU V2-3TH](https://github.com/danwerner21/PDP-11-CPU-V2-3-TH) and a five-slot [QBUS64 backplane](https://github.com/danwerner21/QBUS64-TH) on one board, powered by a PC ATX supply.
 
-> **Status:** the first boards have been ordered, but none has been built or tested yet. The test results in this readme come from the CPU V2-3TH, which has the same CPU circuit and CPLD.
+> **Status:** the first boards (V1) have been ordered, but none has been built or tested yet. The test results in this readme come from the CPU V2-3TH, which has the same CPU circuit and CPLD.
 
 ## Attribution
 
@@ -101,7 +101,7 @@ At power-up the board starts in console ODT (power-up mode 01). The boot ROM is 
 | JP6 | Line-clock frequency: 50 Hz or 60 Hz |
 | JP3 / JP4 | +5 V on the serial header for the SLU / console |
 | J10 / J11 | Baud rate selection for the console / SLU |
-| J3 | CPLD JTAG programming header (10-pin). The JTAG inputs have no resistors: see "JTAG pins" under Known issues |
+| J3 | CPLD JTAG programming header (10-pin). On V1 boards the JTAG inputs have no resistors: see Known issues |
 
 ## Slots and bus grants
 
@@ -122,7 +122,7 @@ The CPU is on the mainboard, so don't plug a CPU card into a slot. Put the first
 ### Notes on parts
 
 - **DS1233:** use the **DS1233-5** (TO-92 pinout 1 = GND, 2 = RST, 3 = VCC). The DS1233**M** has a different pinout.
-- **C83 (reset capacitor):** fit **470 pF**, not the 0.01 uF shown on the schematic. Anything from 220 pF to 1 nF works. The DS1233 only pulls reset high through a weak internal resistor (about 5k), so a larger capacitor makes reset rise slowly and the DCJ11 starts unreliably. This was found on the PDP-11-CPU-V2-3-TH board, which uses the same reset circuit: with 100 nF fitted only 6 of 20 resets reached ODT; with 470 pF, 20 of 20 did.
+- **C83 (reset capacitor):** fit **470 pF**. The V1 schematic and board say 0.01 uF, which is wrong. Anything from 220 pF to 1 nF works. The DS1233 only pulls reset high through a weak internal resistor (about 5k), so a larger capacitor makes reset rise slowly and the DCJ11 starts unreliably. This was found on the PDP-11-CPU-V2-3-TH board, which uses the same reset circuit: with 100 nF fitted only 6 of 20 resets reached ODT; with 470 pF, 20 of 20 did.
 - **Oscillator (P14):** a full-size 14-pin can or a half-size 8-pin can. Fit the half-size part at the pin-1 end of the footprint.
 - **ATF1508AS:** use the **ATF1508AS-10JU84** (PLCC-84) in a through-hole PLCC socket.
 - **U20 must be a 74HCT00, not a 74HC00.** The bus lines are terminated to 3.3 V, which is below the HC logic-high threshold.
@@ -195,7 +195,7 @@ Leave the other leads unconnected. The cable does not power the board. Its LED t
 6. Right-click the empty area, choose **Add Xilinx Device**, and select `CPLD source/PDP11V23-07.SVF`. (`PDP11V23-05.SVF`, `PDP11V23-03.SVF` and `PDP11V23.SVF`, which holds `-02`, are older versions without the write fix.)
 7. Right-click the SVF and choose **Execute XSVF/SVF**. The file erases, programs and verifies the chip, and must end with `Play svf succeeded`. The delays in the file alone take 12 seconds, and a good run took 18.
 
-**Remove the jumper on J3 pins 1–2 before programming, and put it back afterwards** (see "JTAG pins" under Known issues).
+**V1 boards: remove the jumper on J3 pins 1–2 before programming, and put it back afterwards** (see Known issues). V1.2 boards don't need the jumper.
 
 If the CPLD source changes, export a new SVF from the new `.jed` file with ATMISP 7 first.
 
@@ -205,10 +205,19 @@ If the CPLD source changes, export a new SVF from the new `.jed` file with ATMIS
 | VirtualBox says the cable is busy, or can't attach it | Unplug the DLC10 until its LED goes dark, then plug it back in with the VM running |
 | `write cmd failed` during programming | USB connection fault: check that the VM uses the USB 2.0 controller, re-plug the cable, and run the SVF again |
 
+## PCB versions
+
+| Version | Label on the board | Fabrication files | Resistors on J3 |
+|---|---|---|---|
+| V1 | **rev. 1.00-000**, 12/26/2026 | `hardware/gerberV1.zip` | None, needs the jumper |
+| V1.2 | **rev. 1.20-000**, 12/31/2026 | `hardware/gerberV1.2.zip` | R25, R29, R30 |
+
+The first boards were ordered as V1. V1.2 adds three resistors to the JTAG header and corrects the printed value of C83. Nothing else changed. **Order new boards from `gerberV1.2.zip`.** V1.2 passes the KiCad design checks, but has not been built yet.
+
 ## Known issues
 
 - **The CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD (`-02`, `-03`, `-05` and `-07`) can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
-- **JTAG pins: TCK, TMS and TDI on J3 float when no programmer is connected.** There are no resistors on them. Noise can then clock the CPLD's JTAG logic, which can take its pins away from the design until the next power-off. This has not been seen on this mainboard, but it has the same circuit as the boards where it caused failures. Workaround: with the power off, fit a jumper on **J3 pins 1–2** (TCK to GND). Never put it on pins 3–4. Remove it before programming. A permanent fix, not yet built: 4.7 kΩ from TCK (1) to GND (2), and 10 kΩ from TMS (5) and from TDI (9) to VCC (4).
+- **V1 boards: TCK, TMS and TDI on J3 float when no programmer is connected.** There are no resistors on them. Noise can then clock the CPLD's JTAG logic, which can take its pins away from the design until the next power-off. This has not been seen on this mainboard, but it has the same circuit as the boards where it caused failures. Workaround: with the power off, fit a jumper on **J3 pins 1–2** (TCK to GND). Never put it on pins 3–4. Remove it before programming. Or solder a 4.7 kΩ resistor between pins 1 and 2 on the back of the board; it can stay there while you program. V1.2 boards have the permanent fix: 4.7 kΩ from TCK to GND (R30), and 10 kΩ from TMS (R29) and from TDI (R25) to +5V.
 
 ## Bring-up and checkout
 
@@ -398,7 +407,7 @@ If this halts the CPU, the board is fine and the terminal program isn't sending 
 | Low bytes wrong, high bytes right | The same check on U31 |
 | Correct in ODT, but programs stop at their first address | J2 is open: fit it on 1–2 |
 | A card's registers can be read, but its DMA or interrupts fail | The slot order: SLOT0 first, with no empty slots (see "Slots and bus grants") |
-| Disk errors, `?MON-F-Inv chan`, or wrong data from a DMA card | The CPLD must hold `-05` or later, and the jumper must be on J3 pins 1–2. Then run the disk card's `burst` test |
+| Disk errors, `?MON-F-Inv chan`, or wrong data from a DMA card | The CPLD must hold `-05` or later. On V1 boards, the jumper must be on J3 pins 1–2. Then run the disk card's `burst` test |
 | 2.11BSD programs crash with `IOT trap` or `Bus error` | The CPLD must hold `-07`, and the disk card firmware must be `v2.0.0-TH-D11` or later |
 | `shutdown` in 2.11BSD only prints its usage message | The kernel needs the patch. See "2.11BSD kernel patch for the DCJ11" below |
 | `165000/` in ODT shows random values | That address is RAM. Use `17765000/` |
@@ -411,7 +420,7 @@ As of 2026-12-27, CPLD programming and steps 2 to 9 have been completed on the f
 
 As of 2026-12-30, RT-11 V5.7 also boots from the DISKEmu64 card (step 10) on the CPU V2-3TH. With `PDP11V23-05` in the CPLD and the J3 jumper on both boards, five of five power-cycled boots were clean, and comparing a large file with itself found no differences. Three more boots with the card firmware of that day (`v2.0.0-TH-D8`) were also clean.
 
-As of 2026-12-31, 2.11BSD also runs from the disk card on the CPU V2-3TH, with `PDP11V23-07`, card firmware `v2.0.0-TH-D11` and the changed kernel. It goes multi-user, checksums of its program files are right, 50 copies of the kernel file compared equal, and `shutdown -h now` stops it properly. A longer run, RT-11 with `-07`, RSTS/E and RSX-11M-PLUS are still to do.
+As of 2026-12-31, 2.11BSD also runs from the disk card on the CPU V2-3TH, with `PDP11V23-07`, card firmware `v2.0.0-TH-D11` and the changed kernel. It goes multi-user, checksums of its program files are right, 50 copies of the kernel file compared equal, and `shutdown -h now` stops it properly. RT-11 passes with the same setup: a 3.5 MB file was copied twice, and the copies still matched the original after a power cycle. A run of many hours, RSTS/E and RSX-11M-PLUS are still to do.
 
 ## Building disk images
 
@@ -727,7 +736,7 @@ One card can hold several images. Change the `attach` line to choose the system.
 
 ## Bill of materials
 
-Compiled from the PDP11PC schematic (2026-12-26). All parts are through-hole. Check quantities against your KiCad BOM export before ordering.
+Compiled from the PDP11PC schematic (2026-12-26), with the changes for V1.2 (2026-12-31). All parts are through-hole. Check quantities against your KiCad BOM export before ordering.
 
 ### Integrated circuits
 
@@ -770,7 +779,7 @@ Compiled from the PDP11PC schematic (2026-12-26). All parts are through-hole. Ch
 | 1 | C35 | 10 µF | Power-up reset of the power latch |
 | 1 | C28 | 1 µF | Power switch debounce |
 | 2 | C34, C55 | 68 pF | Ceramic, crystal load |
-| 1 | C83 | **470 pF** (marked 471) | Ceramic, reset filter. The schematic still says 0.01 uF; see the note on C83 under DS1233 |
+| 1 | C83 | **470 pF** (marked 471) | Ceramic, reset filter. V1 boards are marked 0.01 uF; see the note on C83 |
 
 ### Resistors (1/4 W)
 
@@ -782,6 +791,8 @@ Compiled from the PDP11PC schematic (2026-12-26). All parts are through-hole. Ch
 | 1 | R9 | 1 MΩ | Crystal bias |
 | 2 | R1, R3 | 10 kΩ | Power switch circuit |
 | 1 | R2 | 470 Ω | Power switch circuit |
+| 2 | R25, R29 | 10 kΩ | JTAG pull-ups for TDI and TMS, V1.2 boards only |
+| 1 | R30 | 4.7 kΩ | JTAG pull-down for TCK, V1.2 boards only |
 
 ### Diodes, LEDs, switches and battery
 

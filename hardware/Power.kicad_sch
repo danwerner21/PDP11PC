@@ -6,8 +6,8 @@
 	(paper "B")
 	(title_block
 		(title "PDP11PC ")
-		(date "2026-12-25")
-		(rev "001")
+		(date "2026-12-31")
+		(rev "002")
 		(comment 1 "https://github.com/danwerner21/PDP11PC")
 		(comment 4 "Derived from a design by Peter Schranz 2026")
 	)
