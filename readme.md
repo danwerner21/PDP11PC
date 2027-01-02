@@ -82,7 +82,7 @@ The CPLD logic is unchanged apart from these changes and one fix: CONT is now as
 | Line time clock (KW11-L) | 177546 | 100 |
 | Time-of-year clock (DS1315) | 177526 | — |
 | Maintenance register | 177750 | — |
-| Boot ROM | 173000–173777, 165000–165777 | — |
+| Boot ROM | 173000–173777, 165000–165777, 166000–166777 | — |
 
 At power-up the board starts in console ODT (power-up mode 01). The boot ROM is started from there: see "Bring-up and checkout".
 
@@ -129,11 +129,11 @@ The CPU is on the mainboard, so don't plug a CPU card into a slot. Put the first
 
 ### Compiling the CPLD
 
-The current CPLD source is `CPLD source/PDP11V23-08.PLD`, the same file as on the CPU V2-3TH. Compile it with WinCUPL:
+The current CPLD source is `CPLD source/PDP11V23-10.PLD`, the same file as on the CPU V2-3TH. Compile it with WinCUPL:
 
 ```
-cupl  PDP11V23-08.PLD            (or Run → Device Dependent Compile in WinCUPL)
-fit1508 PDP11V23-08.tt2 -CUPL -dev P1508C84 -JTAG ON
+cupl  PDP11V23-10.PLD            (or Run → Device Dependent Compile in WinCUPL)
+fit1508 PDP11V23-10.tt2 -CUPL -dev P1508C84 -JTAG ON
 ```
 
 | File | Difference |
@@ -144,9 +144,12 @@ fit1508 PDP11V23-08.tt2 -CUPL -dev P1508C84 -JTAG ON
 | `PDP11V23-05` | `-03` plus a filter on BSACK, needed for reliable DMA. The pins are the same. Has the memory write fault described below |
 | `PDP11V23-06` | **Trial, not yet run on a board.** `-04` plus the same BSACK filter. Has the memory write fault described below |
 | `PDP11V23-07` | `-05` plus a fix for writes that the CPU has cancelled. The pins are the same. Has the DMA address fault described below |
-| `PDP11V23-08` | **Use this one.** `-07` plus a fix for DMA reads from the wrong address. The pins are the same. See below |
+| `PDP11V23-08` | `-07` plus a fix for DMA reads from the wrong address. The pins are the same. Works only with the older boot ROM. See below |
+| `PDP11V23-10` | **Use this one.** `-08` plus a third boot ROM window at 166000–166777. The pins are the same. The current boot ROM needs it. See below |
 
-`-02`, `-03`, `-05`, `-07` and `-08` have run on the CPU V2-3TH, but none has run on this mainboard yet. The comment header inside `-02` and `-03` says "Revision 03", so go by the file name.
+There is no `-09` here. That number was used for the trial build described under Known issues (A16–A21).
+
+`-02`, `-03`, `-05`, `-07`, `-08` and `-10` have run on the CPU V2-3TH, but none has run on this mainboard yet. The comment header inside `-02` and `-03` says "Revision 03", so go by the file name.
 
 **Why `-05`:** in the earlier versions, the CPU ended a DMA transfer as soon as it saw BSACK false for a single clock. When a disk card drives many address lines low at once, noise can cause that, and the card then waits forever for a reply. The result was disk errors, `?MON-F-Inv chan` and wrong data in RT-11. In `-05`, BSACK must be false for three clocks. With the disk card's `burst` test, writes to 177766 failed about once in 12 passes before the change, and not once in 262,144 passes after it. Use `-05` or later with any card that uses DMA.
 
@@ -154,7 +157,9 @@ fit1508 PDP11V23-08.tt2 -CUPL -dev P1508C84 -JTAG ON
 
 **Why `-08`:** during DMA, U13 passes address bits A16–A21 from the bus to the RAM. The CPLD turns U13 off when it sees BDIN, and keeps it off until the end of the cycle. Earlier versions accepted BDIN even before BSYNC. The likely trigger is a short noise pulse on BDIN while the disk card pulls many address lines low at once; the pulse itself has not been measured. U13 then turned off too early, and the RAM was read with the new A0–A15 but the old A16–A21. The disk card's replies to the CPU went to the wrong place in memory. In `-08`, BDIN counts only after BSYNC has been present for a full clock. In a test on the CPU V2-3TH with the disk card firmware's workaround turned off, `-07` lost 52 replies in about 22,000 disk reads, and `-08` lost none in 44,800. The first DMA write after power-on, which could be lost before, was right in three of three tries. It has not run on this mainboard yet.
 
-**When to use `-06`:** keep `-08` unless a program needs the change that was first made in `-04`. `-06` does not have the `-07` and `-08` fixes, so don't use it with 2.11BSD. With `-02`, `-03`, `-05`, `-07` and `-08`, every memory read times out while the cache control register (17777746) has bit 9 (bypass) or bits 2 or 3 (force miss) set. The same should happen for a page whose descriptor has bit 15 (bypass) set. The signs are:
+**Why `-10`:** the boot ROM needed room for the TU58 boot and the clock. `-10` lets the CPU also read the ROM at 166000–166777; nothing else in the logic changed. No bus card can use those addresses. **Program `-10` before fitting the current boot ROM.** With an older CPLD, most keys in the new menu jump to an address where nothing answers. `-10` also works with the older boot ROM. It has not run on this mainboard yet.
+
+**When to use `-06`:** keep `-10` unless a program needs the change that was first made in `-04`. `-06` does not have the `-07` and `-08` fixes, so don't use it with 2.11BSD. With `-02`, `-03`, `-05`, `-07`, `-08` and `-10`, every memory read times out while the cache control register (17777746) has bit 9 (bypass) or bits 2 or 3 (force miss) set. The same should happen for a page whose descriptor has bit 15 (bypass) set. The signs are:
 
 - `?` for every RAM address in ODT.
 - A program that hangs as soon as it writes to 17777746. The memory test `MEMX` V1.41 does this, because it writes `14`.
@@ -163,7 +168,7 @@ fit1508 PDP11V23-08.tt2 -CUPL -dev P1508C84 -JTAG ON
 
 `-06` was compiled and fitted with the same pins, but has not been simulated or run.
 
-To try it, make an SVF from `PDP11V23-06.jed` with ATMISP 7 and program it as described below. Then, in ODT, write `14` to 17777746 and read a few RAM addresses: they must show data, not `?`. Write `0` back, then repeat the checkout steps. To go back, play `PDP11V23-08.SVF`.
+To try it, make an SVF from `PDP11V23-06.jed` with ATMISP 7 and program it as described below. Then, in ODT, write `14` to 17777746 and read a few RAM addresses: they must show data, not `?`. Write `0` back, then repeat the checkout steps. To go back, play `PDP11V23-10.SVF`. `-06` lacks the third ROM window too, so with the current boot ROM use only the keys `0`–`7`, `L`, `T` and `O`.
 
 Pins are locked (`preassign = KEEP`). Keep `-JTAG ON`, or the chip can't be reprogrammed in-circuit.
 
@@ -195,7 +200,7 @@ Leave the other leads unconnected. The cable does not power the board. Its LED t
 3. In iMPACT, open **Boundary Scan** and run **Initialize Chain**. It should find exactly one unknown, non-Xilinx device. Cancel the prompt for a BSDL file.
 4. Set the TCK speed to 750 kHz in **Output → Cable Setup**.
 5. Select the unknown device and remove it with the red X in the toolbar.
-6. Right-click the empty area, choose **Add Xilinx Device**, and select `CPLD source/PDP11V23-08.SVF`. (`PDP11V23-07.SVF`, `PDP11V23-05.SVF`, `PDP11V23-03.SVF` and `PDP11V23.SVF`, which holds `-02`, are older versions without all the fixes.)
+6. Right-click the empty area, choose **Add Xilinx Device**, and select `CPLD source/PDP11V23-10.SVF`. (`PDP11V23-08.SVF` lacks the third boot ROM window. `PDP11V23-07.SVF`, `PDP11V23-05.SVF`, `PDP11V23-03.SVF` and `PDP11V23.SVF`, which holds `-02`, are older versions without all the fixes.)
 7. Right-click the SVF and choose **Execute XSVF/SVF**. The file erases, programs and verifies the chip, and must end with `Play svf succeeded`. The delays in the file alone take 12 seconds, and a good run took 18.
 
 **V1 boards: remove the jumper on J3 pins 1–2 before programming, and put it back afterwards** (see Known issues). V1.2 boards don't need the jumper.
@@ -219,13 +224,13 @@ The first boards were ordered as V1. V1.2 adds three resistors to the JTAG heade
 
 ## Known issues
 
-- **The CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD (`-02`, `-03`, `-05`, `-07` and `-08`) can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
+- **The CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD (`-02`, `-03`, `-05`, `-07`, `-08` and `-10`) can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
 - **V1 boards: TCK, TMS and TDI on J3 float when no programmer is connected.** There are no resistors on them. Noise can then clock the CPLD's JTAG logic, which can take its pins away from the design until the next power-off. This has not been seen on this mainboard, but it has the same circuit as the boards where it caused failures. Workaround: with the power off, fit a jumper on **J3 pins 1–2** (TCK to GND). Never put it on pins 3–4. Remove it before programming. Or solder a 4.7 kΩ resistor between pins 1 and 2 on the back of the board; it can stay there while you program. V1.2 boards have the permanent fix: 4.7 kΩ from TCK to GND (R30), and 10 kΩ from TMS (R29) and from TDI (R25) to +5V.
-- **All boards: A16–A21 at the RAM are not driven during the data part of a DMA read.** U13 passes these address bits from the bus to the RAM. Its output enable (pin 1) is on `/OEDAL`, together with the data bus drivers U10 and U11, and `/OEDAL` has to go off while the RAM sends its data. The lines then hold their level only by their own capacitance. This is a separate matter from the fault that `-08` fixes, and `-08` does not change it.
+- **All boards: A16–A21 at the RAM are not driven during the data part of a DMA read.** U13 passes these address bits from the bus to the RAM. Its output enable (pin 1) is on `/OEDAL`, together with the data bus drivers U10 and U11, and `/OEDAL` has to go off while the RAM sends its data. The lines then hold their level only by their own capacitance. This is a separate matter from the fault that `-08` fixes, and neither `-08` nor `-10` changes it.
   - **Effect:** no failure is known. On the CPU V2-3TH, which has the same circuit, 2.11BSD wrote a 164 KB file to disk in each of more than 6,000 copy loops, which the disk card reads from RAM by DMA, and no compare error was reported. Other RAM or latch chips, or a noisier system, could have less margin. The sign would be wrong data on the disk while the disk card's `errors` counters stay at 0.
   - **Existing boards:** leave them as they are.
-  - **Planned for the next PCB, not built or tested:** move U13 pin 1 from `/OEDAL` to U5 pin 80, which is unused, and have the CPLD drive that pin low during DMA (`OEXD = DMAACT`, with `PIN 80 = !OEXD`). A trial build of this, `-08` plus that one output, fits the CPLD with all other pins unchanged, but it has not been run and is not in this repository. A solder jumper at U13 pin 1 that can select `/OEDAL` again would give a way back.
-  - **A board with this change must not run `-08` or older,** unless such a jumper is set to `/OEDAL`: nothing would drive U13 pin 1. The new CPLD version should also work on boards without the change.
+  - **Planned for the next PCB, not built or tested:** move U13 pin 1 from `/OEDAL` to U5 pin 80, which is unused, and have the CPLD drive that pin low during DMA (`OEXD = DMAACT`, with `PIN 80 = !OEXD`). A trial build of this (`-09`), `-08` plus that one output, fits the CPLD with all other pins unchanged, but it has not been run and is not in this repository. A solder jumper at U13 pin 1 that can select `/OEDAL` again would give a way back.
+  - **A board with this change must not run `-10` or older,** unless such a jumper is set to `/OEDAL`: nothing would drive U13 pin 1. The new CPLD version should also work on boards without the change. It must include the third ROM window of `-10`, which the trial build lacks.
   - **If an existing board ever needs it:** the same change can be made with a wire. If U13 is in a socket, bend its pin 1 out and solder the wire to it. Don't cut the track at pin 1: it is in the middle of the net and also feeds U10 and U11. Program the new CPLD version first.
 
 ## Bring-up and checkout
@@ -307,7 +312,7 @@ Start it with `1000G` and stop it with SW3. If ODT returns at once with `001000`
 
 ### 6. Boot ROM
 
-The boot ROM is in `software/bootrom`. Program the two 28C64s, selecting the exact part in the programmer software, and verify them:
+The boot ROM is in `software/bootrom`. It needs `PDP11V23-10` in the CPLD, so program that first. Then program the two 28C64s, selecting the exact part in the programmer software, and verify them:
 
 | Socket | File |
 |---|---|
@@ -319,9 +324,10 @@ Fit them with the supply unplugged, then check in ODT:
 ```
 @17765000/005037
 @17773000/005000
+@17766000/005000
 ```
 
-`017412` and `000012` mean that U1 and U2 are swapped.
+`017412` and `000012` mean that U1 and U2 are swapped. If only 17766000 shows `?`, the CPLD is older than `-10`. If it shows `177777`, the ROMs are the older version.
 
 Start the menu:
 
@@ -332,17 +338,24 @@ Start the menu:
 |  _/ |) |  _/___| | |/ /\__ \ _ \ (__
 |_| |___/|_|     |_|_/_/ |___/___/\___|
 PDP11PC
-0-3=DU L=DL T=RAM O=ODT>
+0-3=DU 4-7=DU(2nd) L=DL D/E=DD0/1 C=clock T=RAM O=ODT>
 ```
 
 | Key | Action |
 |---|---|
 | `0`–`3` | Boot that DU unit (MSCP controller at 172150) |
+| `4`–`7` | Boot DU unit 0–3 of a second MSCP controller, at 160334 |
 | `L` | Boot DL0 (RL11/RLV12 controller at 174400) |
+| `D`, `E` | Boot tape DD0 or DD1 from a TU58, or a TU58 emulator, on the second serial port (176500) |
+| `C` | Show the time-of-year clock, then set it |
 | `T` | RAM test |
 | `O` | Halt to ODT; the address printed is where the ROM halted. `P` returns to the menu |
 
-`173000G` boots DU0 directly. The board always starts in ODT, so one of these commands is needed after power-on.
+`173000G` boots DU0 directly, and `166000G` boots tape DD0. The board always starts in ODT, so one of these commands is needed after power-on.
+
+**Clock:** `C` shows the date and time, then asks for a new one. Enter ten digits, for example `2701021430` for 2027-01-02 14:30. Just Enter, any other key that is not a digit, or a value out of range leaves the clock as it was. The seconds start at 0. The day of the week is always set to 1, and the century is always shown as 20.
+
+**TU58:** start the emulator first, for example [tu58em](https://github.com/AK6DN/tu58em), at the speed set for the second serial port. RT-11 writes to its tape while it boots, so the tape must be writable.
 
 To change the ROM, edit `boot.mac` and run `perl mkrom.pl boot.mac`. It writes new `.bin` files and a listing.
 
@@ -370,7 +383,7 @@ It prints a `.` every 60 (decimal) ticks: once a second with JP6 set to 60 Hz. F
 With no disk controller fitted, press `0` in the menu:
 
 ```
-0-3=DU L=DL T=RAM O=ODT> 0 no device 172150
+0-3=DU 4-7=DU(2nd) L=DL D/E=DD0/1 C=clock T=RAM O=ODT> 0 no device 172150
 ```
 
 The menu should then return. This shows that the CPU recovers when nothing answers on the bus, and completes the checkout of the board on its own.
@@ -382,10 +395,10 @@ The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/dan
 | Boot message | Meaning |
 |---|---|
 | ` no device <address>` | Nothing answered at the controller's address |
-| ` timeout <SA>` | The controller answered but did not finish in time (about 20 seconds) |
+| ` timeout <number>` | The controller, or the TU58, did not finish in time. For a disk the number is its SA register, and the wait is about 20 seconds |
 | ` error <SA>` | The controller reported an error in its SA register |
 | ` status <code>` | The disk command failed with this MSCP status, for example because no disk is attached |
-| ` not bootable` | The disk was read, but block 0 holds no boot code |
+| ` not bootable` | The disk or tape was read, but block 0 holds no boot code |
 
 ### Halting a program with BREAK
 
@@ -416,8 +429,8 @@ If this halts the CPU, the board is fine and the terminal program isn't sending 
 | Low bytes wrong, high bytes right | The same check on U31 |
 | Correct in ODT, but programs stop at their first address | J2 is open: fit it on 1–2 |
 | A card's registers can be read, but its DMA or interrupts fail | The slot order: SLOT0 first, with no empty slots (see "Slots and bus grants") |
-| Disk errors, `?MON-F-Inv chan`, or wrong data from a DMA card | The CPLD must hold `-05` or later (`-08` is best). On V1 boards, the jumper must be on J3 pins 1–2. Then run the disk card's `burst` test |
-| 2.11BSD programs crash with `IOT trap` or `Bus error` | The CPLD must hold `-07` or later (`-08` is best), and the disk card firmware must be `v2.0.0-TH-D11` or later |
+| Disk errors, `?MON-F-Inv chan`, or wrong data from a DMA card | The CPLD must hold `-05` or later (`-10` is best). On V1 boards, the jumper must be on J3 pins 1–2. Then run the disk card's `burst` test |
+| 2.11BSD programs crash with `IOT trap` or `Bus error` | The CPLD must hold `-07` or later (`-10` is best), and the disk card firmware must be `v2.0.0-TH-D11` or later |
 | `shutdown` in 2.11BSD only prints its usage message | The kernel needs the patch. See "2.11BSD kernel patch for the DCJ11" below |
 | `165000/` in ODT shows random values | That address is RAM. Use `17765000/` |
 
@@ -425,13 +438,15 @@ If this halts the CPU, the board is fine and the terminal program isn't sending 
 
 No step has been run on this mainboard yet. The ATX power circuit and the U17 baud clock divider are untested: the CPU V2-3TH (V1.0 PCB) was run with a 614.4 kHz oscillator in place of the divider.
 
-As of 2026-12-27, CPLD programming and steps 2 to 9 have been completed on the first CPU V2-3TH board. The boot ROM menu checks that need no disk pass (`T`, `0` and `O`), 20 of 20 resets and 10 of 10 power-ons reached ODT with 470 pF as the reset capacitor, and BREAK halts the CPU. That board ran `PDP11V23-03` at the time. The time-of-year clock can be set and read with a small test program. The second serial line passes a loopback test of data, BREAK and both interrupts. RT-11 V5.7 boots, reads and writes over that line from a TU58 tape emulator ([tu58em](https://github.com/AK6DN/tu58em)) on a Linux PC, and files copied between two tapes match the original byte for byte. The boot program for this is typed in through ODT; it is not in the boot ROM. XXDP V2.5 boots the same way: its multiply test passes, and the `MEMX` memory test completed a pass over 3,840 KB of RAM with no errors, after a one-instruction patch for the cache limitation described under "When to use `-06`".
+As of 2026-12-27, CPLD programming and steps 2 to 9 have been completed on the first CPU V2-3TH board. The boot ROM menu checks that need no disk pass (`T`, `0` and `O`), 20 of 20 resets and 10 of 10 power-ons reached ODT with 470 pF as the reset capacitor, and BREAK halts the CPU. That board ran `PDP11V23-03` at the time. The time-of-year clock can be set and read with a small test program. The second serial line passes a loopback test of data, BREAK and both interrupts. RT-11 V5.7 boots, reads and writes over that line from a TU58 tape emulator ([tu58em](https://github.com/AK6DN/tu58em)) on a Linux PC, and files copied between two tapes match the original byte for byte. At that time the boot program was typed in through ODT; it is now in the boot ROM. XXDP V2.5 boots the same way: its multiply test passes, and the `MEMX` memory test completed a pass over 3,840 KB of RAM with no errors, after a one-instruction patch for the cache limitation described under "When to use `-06`".
 
 As of 2026-12-30, RT-11 V5.7 also boots from the DISKEmu64 card (step 10) on the CPU V2-3TH. With `PDP11V23-05` in the CPLD and the J3 jumper on both boards, five of five power-cycled boots were clean, and comparing a large file with itself found no differences. Three more boots with the card firmware of that day (`v2.0.0-TH-D8`) were also clean.
 
 As of 2026-12-31, 2.11BSD also runs from the disk card on the CPU V2-3TH, with `PDP11V23-07`, card firmware `v2.0.0-TH-D11` and the changed kernel. It goes multi-user, checksums of its program files are right, 50 copies of the kernel file compared equal, and `shutdown -h now` stops it properly. RT-11 passes with the same setup: a 3.5 MB file was copied twice, and the copies still matched the original after a power cycle.
 
-As of 2027-01-01, RSTS/E and RSX-11M-PLUS also boot and pass their first tests from the disk card on the CPU V2-3TH, with `PDP11V23-07`. A 2.11BSD loop that copies the kernel file and compares the copy ran for about 8.5 hours (5,384 passes) with no errors reported. With `PDP11V23-08` and the disk card firmware's address workaround turned off, 2.11BSD passed 631 more loops, and RT-11 copied a 3.5 MB file twice without differences. RSTS/E and RSX-11M-PLUS have not been run with `-08` yet.
+As of 2027-01-01, RSTS/E and RSX-11M-PLUS also boot and pass their first tests from the disk card on the CPU V2-3TH, with `PDP11V23-07`. A 2.11BSD loop that copies the kernel file and compares the copy ran for about 8.5 hours (5,384 passes) with no errors reported. With `PDP11V23-08` and the disk card firmware's address workaround turned off, 2.11BSD passed 631 more loops, and RT-11 copied a 3.5 MB file twice without differences. RSTS/E and RSX-11M-PLUS have not been run with `-08` or later yet.
+
+As of 2027-01-02, `PDP11V23-10` and the larger boot ROM work on the CPU V2-3TH. The `burst` test ran 262,144 passes without a wrong word, and RT-11 boots from DU0. RT-11 also boots from tape with `D`, `E` and `166000G`. The clock can be shown and set from the menu, and it kept time with the power off. `T` and `O` work as before, and `4` reports `no device 160334` with no second controller. Booting from a second controller, and `L`, have only been simulated. With the disk card firmware's address workaround turned off, a 2.11BSD loop that copies the kernel file and compares the copy ran 502 passes without an error, and the disk card counted no read or write errors. The ROM images for this mainboard differ from the tested ones only in the name in the banner, and have only been simulated.
 
 ## Building disk images
 

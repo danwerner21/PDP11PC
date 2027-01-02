@@ -39,6 +39,6 @@ for my $p (1,2){ $pass=$p; $dot=0; $glob=''; my $n=0; for my $line(@in){ $n++; m
   push @lst,sprintf("%-7s %-21s %s",($dot!=$st||@w)?sprintf('%06o',$st):'',join(' ',map{sprintf'%06o',$_}@w),$line) if $pass==2 } }
 if($norom){ my $o=oct $norom; print join(' ',map{sprintf'%06o',($mem{$o+2*$_}//0)|(($mem{$o+2*$_+1}//0)<<8)}0..63),"\n"; exit }
 (my $base=$src)=~s/\.mac$//i; open my $l,'>',"$base.lst"; print $l "$_\n" for @lst; close $l;
-my @lo=(255)x8192; my @hi=(255)x8192; for my $a(sort{$a<=>$b}keys %mem){ die sprintf("%06o is outside the ROM\n",$a) unless ($a>=0165000&&$a<0166000)||($a>=0173000&&$a<0174000); (($a&1)?\@hi:\@lo)->[($a&037776)>>1]=$mem{$a} }
+my @lo=(255)x8192; my @hi=(255)x8192; for my $a(sort{$a<=>$b}keys %mem){ die sprintf("%06o is outside the ROM\n",$a) unless ($a>=0165000&&$a<0167000)||($a>=0173000&&$a<0174000); (($a&1)?\@hi:\@lo)->[($a&037776)>>1]=$mem{$a} }
 (my $dir=$src)=~s/[^\/\\]*$//; for(['U1-low.bin',\@lo],['U2-high.bin',\@hi]){ open my $b,'>:raw',"$dir$_->[0]"; print $b pack('C*',@{$_->[1]}); close $b }
-printf "page 1: %d of 256 words, page 2: %d of 256 words\n",($sym{P1END}-0165000)/2,($sym{P2END}-0173000)/2 if $sym{P1END};
+for(['P1END',0165000],['P2END',0173000],['P3END',0166000]){ my($e,$s)=@$_; next unless defined $sym{$e}; my $n=($sym{$e}-$s)/2; printf "page at %06o: %d of 256 words\n",$s,$n; die "page at ".sprintf('%06o',$s)." is too long\n" if $n>256 }

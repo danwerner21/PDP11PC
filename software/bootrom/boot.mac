@@ -2,6 +2,10 @@
 ;
 ;	173000G		boot DU0 (MSCP controller at 172150)
 ;	165000G		menu
+;	166000G		boot DD0 (TU58 on the second serial port)
+;
+;	Page 3 (166000) needs CPLD PDP11V23-10 or later. With an older CPLD,
+;	menu keys other than 0-7, L, T and O hang or trap.
 ;
 ;	This DCJ11 powers up with cache bypass set (CCR = 001000). The CPLD
 ;	can't finish bypassed RAM reads, so every entry point clears the CCR
@@ -17,7 +21,10 @@ RBUF	= 177562
 XCSR	= 177564
 XBUF	= 177566
 MSCSR	= 172150		; MSCP controller
+MSCSR2	= 160334		; second MSCP controller
 RLCSR	= 174400		; RL11 / RLV12 controller
+TUCSR	= 176500		; second serial port, TU58
+TOY	= 177526		; DS1315 clock, data on bit 8
 MMR0	= 177572
 STACK	= 157000
 TMO	= 144			; timeout, roughly 0.2 s per count
@@ -25,6 +32,7 @@ TMO	= 144			; timeout, roughly 0.2 s per count
 RPKT	= 1004			; MSCP response packet
 CPKT	= 1070			; MSCP command packet
 COMM	= 2404			; MSCP rings (one entry each)
+BUF	= 1000			; clock registers, 8 bytes
 
 	.asect
 ;-----------------------------------------------------------------------
@@ -46,8 +54,8 @@ GETC:	TSTB	@#RCSR
 	JSR	PC,PUTC		; echo
 	BIC	#40,R2		; upper case; digits become 20-23
 	MOV	R2,R0
-	SUB	#20,R0		; 0-3: boot that DU unit
-	CMP	R0,#3
+	SUB	#20,R0		; 0-3: DU unit, 4-7: second controller
+	CMP	R0,#7
 	BHI	NOTDU
 	JMP	@#DUBOOT
 NOTDU:	CLR	R0
@@ -57,9 +65,10 @@ NOTDU:	CLR	R0
 NOTDL:	CMP	R2,#'T
 	BEQ	RAMT
 	CMP	R2,#'O
-	BNE	MENU
+	BNE	MORE
 	HALT			; to ODT; P returns to the menu
 	BR	MENU
+MORE:	JMP	@#KEYS		; the other keys are in page 3
 
 PUTS:	MOVB	(R0)+,R2	; print string at R0
 	BEQ	PUTSX
@@ -136,10 +145,9 @@ RTV2:	MOV	R2,R3
 	BPL	RTP
 	TSTB	@#RBUF
 RTX:	CLR	@#MMR0
-	BR	MENU1
+	JMP	@#MENU
 RTERR:	HALT
 	BR	RTX
-MENU1:	JMP	@#MENU
 
 MBAN:	.ascii	<15><12>" ___ ___  ___     _ _   _____ ___  ___ "
 	.ascii	<15><12>"| _ \   \| _ \___/ / | / / __| _ )/ __|"
@@ -155,7 +163,11 @@ P1END:
 	.=173000
 DU0:	CLR	R0		; 173000G: boot DU0
 DUBOOT:	MOV	#MSCSR,R1
-	MOV	#DUGO,R3
+	BIT	#4,R0
+	BEQ	DUB1
+	BIC	#4,R0		; 4-7: units 0-3 of the second controller
+	MOV	#MSCSR2,R1
+DUB1:	MOV	#DUGO,R3
 PROBE:	CLR	@#CCR		; common start: is the controller there?
 	MOV	#340,@#PSW
 	MOV	#STACK,SP
@@ -269,12 +281,180 @@ INITT:	.word	100000,COMM,0,1	; ring size 1, no interrupts; go
 	.byte	11,0		; ONLINE
 	.byte	41,2		; READ, 512. bytes
 	.byte	0,0
-MPRM:	.ascii	<15><12>"0-3=DU L=DL T=RAM O=ODT> "<0>	; menu prompt; page 1 is full
 MTMO:	.ascii	" timeout "<0>
 MERR:	.ascii	" error "<0>
 MSTS:	.ascii	" status "<0>
 MNOD:	.ascii	" no device "<0>
 MNOB:	.ascii	" not bootable "<0>
+MPRM:	.ascii	<15><12>"0-3=DU 4-7=DU(2nd) L=DL D/E=DD0/1 C=clock T=RAM O=ODT> "<0>
 	.even
 P2END:
+;-----------------------------------------------------------------------
+;	Page 3: TU58 boot, time-of-year clock
+;-----------------------------------------------------------------------
+	.=166000
+TU0:	CLR	R0		; 166000G: boot DD0
+TUBOOT:	MOV	#TUCSR,R1
+	MOV	#TUGO,R3
+	JMP	@#PROBE
+
+KEYS:	CLR	R0		; menu keys not handled in page 1
+	CMP	R2,#'D
+	BEQ	TUBOOT		; D: DD0
+	INC	R0
+	CMP	R2,#'E
+	BEQ	TUBOOT		; E: DD1
+	CMP	R2,#'C
+	BEQ	CLOCK
+	JMP	@#MENU
+;
+;	TU58: BREAK, two INITs, wait for CONTINUE, then the special boot
+;	command (10, unit). The drive answers with the 512 bytes of block 0.
+;
+TUGO:	CLR	(R1)
+	MOV	#1,4(R1)	; BREAK on
+	CLR	R3
+TUBRK:	TSTB	(R1)
+	SOB	R3,TUBRK
+	CLR	4(R1)		; BREAK off
+TUDR:	TST	2(R1)		; drop input until the line is quiet
+	CLR	R3
+TUDR1:	TSTB	(R1)
+	BMI	TUDR
+	SOB	R3,TUDR1
+	MOV	#4,R2
+	JSR	PC,TUSEND
+	JSR	PC,TUSEND
+TUCONT:	JSR	PC,TURECV
+	CMPB	R2,#20
+	BNE	TUCONT
+	MOV	#10,R2
+	JSR	PC,TUSEND
+	MOV	R0,R2
+	JSR	PC,TUSEND
+	CLR	R3
+TULOAD:	JSR	PC,TURECV
+	MOVB	R2,(R3)+
+	CMP	R3,#1000
+	BNE	TULOAD
+	JMP	@#RUN
+
+TUSEND:	TSTB	4(R1)
+	BPL	TUSEND
+	MOVB	R2,6(R1)
+	RTS	PC
+
+TURECV:	MOV	#40,R5		; several seconds
+	CLR	R4
+TUR1:	TSTB	(R1)
+	BMI	TUR2
+	SOB	R4,TUR1
+	SOB	R5,TUR1
+	JMP	@#DUTMO
+TUR2:	MOV	2(R1),R2
+	RTS	PC
+;
+;	Clock: show it, then take YYMMDDhhmm. Anything that is not a digit,
+;	or a value out of range, goes back to the menu and sets nothing.
+;	BUF holds the chip's registers: 1/100 s, s, min, hour, day of the
+;	week, day, month, year (BCD).
+;
+CLOCK:	JSR	PC,TOPEN
+	MOV	#BUF,R1
+	MOV	#10,R4
+CLK1:	MOV	#10,R3
+CLK2:	MOV	(R0),R2
+	SWAB	R2
+	ROR	R2
+	RORB	R5
+	SOB	R3,CLK2
+	MOVB	R5,(R1)+
+	SOB	R4,CLK1
+	MOV	#MCEN,R0
+	JSR	PC,@#PUTS
+	MOV	#FMT,R1
+CLK3:	MOVB	(R1)+,R0	; register number
+	MOVB	BUF(R0),R4
+	MOV	R4,R2
+	ASR	R2
+	ASR	R2
+	ASR	R2
+	ASR	R2
+	JSR	PC,DIG
+	MOV	R4,R2
+	JSR	PC,DIG
+	MOVB	(R1)+,R2	; separator, 0 = end
+	BEQ	CLK4
+	JSR	PC,@#PUTC
+	BR	CLK3
+CLK4:	MOV	#MSET,R0
+	JSR	PC,@#PUTS
+	MOV	#LIM,R1
+	MOV	#BUF+10,R0
+CLK5:	JSR	PC,GETD
+	MOV	R2,R4
+	ASL	R4
+	ASL	R4
+	ASL	R4
+	ASL	R4
+	JSR	PC,GETD
+	BIS	R2,R4
+	CMPB	R4,(R1)+	; highest
+	BHI	CANCEL
+	CMPB	R4,(R1)+	; lowest
+	BLO	CANCEL
+	MOVB	R4,-(R0)
+	CMP	R0,#BUF+5
+	BNE	CLK6
+	MOVB	#1,-(R0)	; day of the week: always 1, clock runs
+CLK6:	CMP	R0,#BUF+2
+	BNE	CLK5
+	CLR	-(R0)		; seconds
+	JSR	PC,TOPEN
+	MOV	#BUF,R1
+	JSR	PC,TSEND
+	BR	CLOCK		; show the result
+CANCEL:	JMP	@#MENU
+
+GETD:	TSTB	@#RCSR		; get and echo a digit -> R2
+	BPL	GETD
+	MOVB	@#RBUF,R2
+	BIC	#177600,R2
+	JSR	PC,@#PUTC
+	SUB	#60,R2
+	CMP	R2,#11
+	BHI	CANCEL
+	RTS	PC
+
+DIG:	BIC	#177760,R2
+	ADD	#60,R2
+	JMP	@#PUTC
+
+TOPEN:	MOV	#TOY,R0		; 65 reads end any unfinished access,
+	MOV	#101,R3		; then the pattern opens the clock
+TOP1:	TST	(R0)
+	SOB	R3,TOP1
+	MOV	#PAT,R1
+TSEND:	MOV	#10,R2		; send 8 bytes at R1, low bit first
+TSN1:	MOV	#10,R3
+	MOVB	(R1)+,R4
+TSN2:	MOV	R4,R5
+	SWAB	R5
+	MOV	R5,(R0)
+	ASR	R4
+	SOB	R3,TSN2
+	SOB	R2,TSN1
+	RTS	PC
+
+PAT:	.word	35305,56243,35305,56243
+FMT:	.byte	7,'-,6,'-,5,40,3,':,2,':,1,0
+LIM:	.byte	231,0		; year 00-99 (BCD)
+	.byte	22,1		; month 1-12
+	.byte	61,1		; day 1-31
+	.byte	43,0		; hour 0-23
+	.byte	131,0		; minute 0-59
+MCEN:	.ascii	<15><12>"20"<0>
+MSET:	.ascii	"  Set YYMMDDhhmm: "<0>
+	.even
+P3END:
 	.end
