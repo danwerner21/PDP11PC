@@ -1,0 +1,1502 @@
+Atmel ATF1508AS Fitter Version 1.8.7.8 ,running Fri Jan 01 18:57:49 2027
+
+
+fit1508 PDP11V23.tt2 -CUPL -dev P1508C84 -JTAG ON
+
+
+****** Initial fitting strategy and property ******
+ Pla_in_file = PDP11V23.tt2
+ Pla_out_file = PDP11V23.tt3
+ Jedec_file = PDP11V23.jed
+ Vector_file = PDP11V23.tmv
+ verilog_file = PDP11V23.vt
+ Time_file = 
+ Log_file = PDP11V23.fit
+ err_file = 
+ Device_name = PLCC84
+ Module_name = 
+ Package_type = PLCC
+ Preassign_file = 
+ Property_file = 
+ Sleep_mode = 
+ Preassignment = 
+ Security_mode = OFF
+ Pin_keep_mode = ON
+ Dedicated_input_clock = 
+ Dedicated_input_reset = 
+ Dedicated_input_oe = 
+ supporter = CUPL
+ optimize = ON
+ Soft_buffer = 
+ Xor_synthesis = OFF
+ Foldback_logic =  on
+ Expander = 
+ Cascade_logic = OFF
+ Dedicated_input = 
+ Output_fast = OFF
+ *******************************
+ Power down pin 1 = OFF
+ Power down pin 2 = OFF
+ power_reset = OFF
+ JTAG = ON
+ TDI pullup = OFF
+ TMS pullup = OFF
+ MC_power = OFF
+ Open_collector =  ABORT,  BRPLY,  BDIN,  BSYNC,  BDOUT,  BWTBT,  BBS7, 
+ ITD0 = ON
+ ITD1 = ON
+ ITD2 = ON
+ Fast_inlatch = off
+ *******************************
+Info: PDP11V23 uses 95% of the pins available in device PLCC84
+  If you wish to have more pins available for future logic changes
+  Atmel  recommends using a larger device
+---------------------------------------------------------
+ Fitter_Pass 1, Preassign = KEEP, LOGIC_DOUBLING : OFF 
+ ... 
+
+Performing global Output Enable pin assignments ...
+
+Performing global pin assignments ...
+--------------------------------------
+
+
+
+Final global control pins assignment (if applicable)...
+-------------------------------------------------------
+XMTIRQC assigned to pin  81
+ALE assigned to pin  2
+CLK assigned to pin  83
+STRB assigned to pin  1
+
+
+
+Performing input pin pre-assignments ...
+------------------------------------
+ALE assigned to pin  2
+CLK assigned to pin  83
+STRB assigned to pin  1
+LTCSET.AR equation needs patching.
+DAL8.OE equation needs patching.
+EVENT.AP equation needs patching.
+3 control equtions need patching
+
+Attempt to place floating signals ...
+------------------------------------
+IACK3 is placed at feedback node 601 (MC 1)
+QBS7 is placed at feedback node 602 (MC 2)
+ABORT is placed at pin 12 (MC 3)
+LTCSET.AR is placed at feedback node 604 (MC 4)
+TOYCE is placed at pin 11 (MC 5)
+SAB is placed at pin 10 (MC 6)
+IACK1 is placed at feedback node 607 (MC 7)
+DV is placed at pin 9 (MC 8)
+IACK2 is placed at feedback node 609 (MC 9)
+QBUS0 is placed at feedback node 610 (MC 10)
+BBS7 is placed at pin 8 (MC 11)
+DIN is placed at feedback node 612 (MC 12)
+DALOE is placed at pin 6 (MC 13)
+SCTL is placed at pin 5 (MC 14)
+CONT is placed at pin 4 (MC 16)
+BDOUT is placed at pin 22 (MC 17)
+LAIO3 is placed at feedback node 618 (MC 18)
+BDIN is placed at pin 21 (MC 19)
+DSYNC is placed at feedback node 620 (MC 20)
+MEMCE is placed at pin 20 (MC 21)
+ASSEVENT is placed at feedback node 622 (MC 22)
+PUP is placed at feedback node 623 (MC 23)
+ODT is placed at pin 18 (MC 24)
+INIT is placed at pin 17 (MC 25)
+LBA0 is placed at feedback node 626 (MC 26)
+OEBUS is placed at pin 16 (MC 27)
+DAL8.OE is placed at feedback node 628 (MC 28)
+OEDAL is placed at pin 15 (MC 29)
+LAIO2 is placed at feedback node 630 (MC 30)
+LAIO1 is placed at feedback node 631 (MC 31)
+TDI is placed at pin 14 (MC 32)
+LAIO0 is placed at feedback node 632 (MC 32)
+WE is placed at pin 31 (MC 35)
+DAL0 is placed at pin 30 (MC 37)
+DAL4 is placed at pin 29 (MC 38)
+DAL7 is placed at pin 28 (MC 40)
+UB is placed at pin 27 (MC 43)
+DRPLY is placed at feedback node 644 (MC 44)
+LB is placed at pin 25 (MC 45)
+DAL6 is placed at pin 24 (MC 46)
+TXIRQC is placed at feedback node 647 (MC 47)
+TMS is placed at pin 23 (MC 48)
+TXIRQA is placed at feedback node 648 (MC 48)
+OEX is placed at pin 41 (MC 49)
+DAL11 is placed at pin 40 (MC 51)
+SLU is placed at pin 39 (MC 53)
+CON is placed at pin 37 (MC 56)
+ROM is placed at pin 36 (MC 57)
+BWTBT is placed at pin 35 (MC 59)
+DAL1 is placed at pin 34 (MC 61)
+DMG is placed at feedback node 663 (MC 63)
+ONBIRQ is placed at pin 33 (MC 64)
+BRPLY is placed at pin 44 (MC 65)
+BIAKO is placed at pin 45 (MC 67)
+LE is placed at pin 46 (MC 69)
+OE is placed at pin 48 (MC 72)
+DAL5 is placed at pin 49 (MC 73)
+EVENT is placed at pin 50 (MC 75)
+RDMEM is placed at feedback node 676 (MC 76)
+BDMGO is placed at pin 51 (MC 77)
+IAKO is placed at feedback node 678 (MC 78)
+IACK0 is placed at feedback node 679 (MC 79)
+DAL2 is placed at pin 52 (MC 80)
+LSLU is placed at feedback node 681 (MC 81)
+LCON is placed at feedback node 682 (MC 82)
+BUFCTL is placed at pin 54 (MC 83)
+KW11 is placed at feedback node 683 (MC 83)
+TOY is placed at feedback node 684 (MC 84)
+BSYNC is placed at pin 55 (MC 85)
+DAL3 is placed at pin 56 (MC 86)
+MAINT is placed at feedback node 687 (MC 87)
+DAL8 is placed at pin 57 (MC 88)
+SACK is placed at feedback node 689 (MC 89)
+EVENT.AP is placed at feedback node 690 (MC 90)
+DAL9 is placed at pin 58 (MC 91)
+LROM is placed at feedback node 692 (MC 92)
+DAL12 is placed at pin 60 (MC 93)
+DAL10 is placed at pin 61 (MC 94)
+WEROM is placed at feedback node 695 (MC 95)
+TCK is placed at pin 62 (MC 96)
+LTCIE is placed at feedback node 696 (MC 96)
+AIO0 is placed at pin 63 (MC 97)
+CNT2 is placed at feedback node 697 (MC 97)
+CNT3 is placed at feedback node 698 (MC 98)
+AIO1 is placed at pin 64 (MC 99)
+TIMEOUT is placed at feedback node 699 (MC 99)
+CNT4 is placed at feedback node 700 (MC 100)
+AIO2 is placed at pin 65 (MC 101)
+CNT5 is placed at feedback node 701 (MC 101)
+EXTIO is placed at feedback node 702 (MC 102)
+CNT6 is placed at feedback node 703 (MC 103)
+AIO3 is placed at pin 67 (MC 104)
+CNT7 is placed at feedback node 704 (MC 104)
+BPOK is placed at pin 68 (MC 105)
+SACK2 is placed at feedback node 705 (MC 105)
+XXL_421 is placed at feedback node 706 (MC 106)
+MAP is placed at pin 69 (MC 107)
+DMA2 is placed at feedback node 707 (MC 107)
+RXIRQC is placed at feedback node 708 (MC 108)
+CLOCK is placed at pin 70 (MC 109)
+RXIRQA is placed at feedback node 709 (MC 109)
+DMA1 is placed at feedback node 710 (MC 110)
+DMA0 is placed at feedback node 711 (MC 111)
+TDO is placed at pin 71 (MC 112)
+DMAACT is placed at feedback node 712 (MC 112)
+LBS0 is placed at feedback node 713 (MC 113)
+CNT1 is placed at feedback node 714 (MC 114)
+RCVIRQA is placed at pin 73 (MC 115)
+CNT0 is placed at feedback node 715 (MC 115)
+SACK3 is placed at feedback node 716 (MC 116)
+XMTIRQA is placed at pin 74 (MC 117)
+RRPLY is placed at feedback node 717 (MC 117)
+RCVIRQC is placed at pin 75 (MC 118)
+RPLY is placed at feedback node 718 (MC 118)
+QDATA is placed at feedback node 719 (MC 119)
+BSACK is placed at pin 76 (MC 120)
+QBUS2 is placed at feedback node 720 (MC 120)
+LTCSET is placed at feedback node 721 (MC 121)
+QSYNC is placed at feedback node 722 (MC 122)
+BS0 is placed at pin 77 (MC 123)
+QBUS1 is placed at feedback node 723 (MC 123)
+TXACKC is placed at feedback node 724 (MC 124)
+BS1 is placed at pin 79 (MC 125)
+TXACKA is placed at feedback node 725 (MC 125)
+LBS1 is placed at feedback node 726 (MC 126)
+RXACKA is placed at feedback node 727 (MC 127)
+XMTIRQC is placed at pin 81 (MC 128)
+RXACKC is placed at feedback node 728 (MC 128)
+
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                 X           R                      
+                                                 M           C                      
+                     T          D                T         B V                      
+                     O      B   A S C     S      I         S I                      
+                     Y S    B G L C O V A T  C G R   B V B A R                      
+                     C A  D S N O T N C L R  L N Q   S C S C Q                      
+                     E B  V 7 D E L T C E B  K D C   1 C 0 K C                      
+                    -------------------------------------------                     
+                   / 11   9   7   5   3   1  83  81  79  77  75 \                  
+                  /    10   8   6   4   2  84  82  80  78  76    \                 
+           ABORT | 12                    (*)                   74 | XMTIRQA         
+             VCC | 13                                          73 | RCVIRQA         
+             TDI | 14                                          72 | GND             
+           OEDAL | 15                                          71 | TDO             
+           OEBUS | 16                                          70 | CLOCK           
+            INIT | 17                                          69 | MAP             
+             ODT | 18                                          68 | BPOK            
+             GND | 19                                          67 | AIO3            
+           MEMCE | 20                                          66 | VCC             
+            BDIN | 21                                          65 | AIO2            
+           BDOUT | 22                 ATF1508                  64 | AIO1            
+             TMS | 23               84-Lead PLCC               63 | AIO0            
+            DAL6 | 24                                          62 | TCK             
+              LB | 25                                          61 | DAL10           
+             VCC | 26                                          60 | DAL12           
+              UB | 27                                          59 | GND             
+            DAL7 | 28                                          58 | DAL9            
+            DAL4 | 29                                          57 | DAL8            
+            DAL0 | 30                                          56 | DAL3            
+              WE | 31                                          55 | BSYNC           
+             GND | 32                                          54 | BUFCTL          
+                  \     34  36  38  40  42  44  46  48  50  52   /                 
+                   \  33  35  37  39  41  43  45  47  49  51  53/                  
+              	    --------------------------------------------                     
+                      O D B R C V S D O G V B B L G O D E B D V                     
+                      N A W O O C L A E N C R I E N E A V D A C                     
+                      B L T M N C U L X D C P A   D   L E M L C                     
+                      I 1 B         1       L K       5 N G 2                       
+                      R   T         1       Y O         T O                         
+                      Q                                                             
+
+
+
+VCC = Supply Voltage pin which must be connected to (5.0V or 3.0V)
+
+GND = GND pin which must be connected to ground
+
+TMS,TDI,TDO,TDI = JTAG pins which must reserved for the JTAG interface
+
+NC = Unused I/O pins which must be unconnected on the board
+
+Universal-Interconnect-Multiplexer assignments
+------------------------------------------------
+FanIn assignment for block A [27]
+{
+BUFCTL,
+DMA2,DMA0,DMA1,
+EXTIO,
+IACK3,IACK1,INIT,IACK0,IACK2,
+KW11,
+LAIO3,LBS0,LAIO1,LAIO2,LAIO0,LBS1,
+MAINT,
+PUP,
+QBUS2,QBS7,QBUS1,QBUS0,
+RPLY,
+SCTL,
+TOY,TIMEOUT,
+}
+Multiplexer assignment for block A
+LAIO3			(MC6	FB)  : MUX 0		Ref (B18fb)
+LBS0			(MC21	FB)  : MUX 2		Ref (H113fb)
+LAIO1			(MC10	FB)  : MUX 3		Ref (B31fb)
+IACK3			(MC1	FB)  : MUX 4		Ref (A1fb)
+LAIO2			(MC9	FB)  : MUX 5		Ref (B30fb)
+KW11			(MC13	FB)  : MUX 6		Ref (F83fb)
+IACK1			(MC3	FB)  : MUX 8		Ref (A7fb)
+DMA2			(MC18	FB)  : MUX 9		Ref (G107fb)
+MAINT			(MC15	FB)  : MUX 10		Ref (F87fb)
+LAIO0			(MC11	FB)  : MUX 11		Ref (B32fb)
+SCTL			(MC26	P)   : MUX 12		Ref (A14p)
+BUFCTL			(MC27	P)   : MUX 13		Ref (F83p)
+INIT			(MC8	P)   : MUX 14		Ref (B25p)
+DMA0			(MC20	FB)  : MUX 15		Ref (G111fb)
+QBUS2			(MC23	FB)  : MUX 16		Ref (H120fb)
+IACK0			(MC12	FB)  : MUX 17		Ref (E79fb)
+PUP			(MC7	FB)  : MUX 18		Ref (B23fb)
+DMA1			(MC19	FB)  : MUX 23		Ref (G110fb)
+LBS1			(MC25	FB)  : MUX 25		Ref (H126fb)
+RPLY			(MC22	FB)  : MUX 26		Ref (H118fb)
+QBS7			(MC2	FB)  : MUX 28		Ref (A2fb)
+IACK2			(MC4	FB)  : MUX 31		Ref (A9fb)
+QBUS1			(MC24	FB)  : MUX 33		Ref (H123fb)
+TOY			(MC14	FB)  : MUX 34		Ref (F84fb)
+TIMEOUT			(MC16	FB)  : MUX 36		Ref (G99fb)
+EXTIO			(MC17	FB)  : MUX 38		Ref (G102fb)
+QBUS0			(MC5	FB)  : MUX 39		Ref (A10fb)
+
+FanIn assignment for block B [27]
+{
+AIO1,AIO2,AIO0,AIO3,
+BSACK,BUFCTL,BIAKO,BSYNC,
+DALOE,DAL0,DAL1,DAL7,DAL6,DAL4,DAL3,DAL5,DIN,DAL2,DMAACT,
+LAIO3,LBS0,LAIO2,LBS1,
+QDATA,
+RDMEM,
+SAB,
+TOY,
+}
+Multiplexer assignment for block B
+DALOE			(MC3	P)   : MUX 0		Ref (A13p)
+BSACK			(MC23	P)   : MUX 1		Ref (H120p)
+DAL0			(MC6	P)   : MUX 3		Ref (C37p)
+TOY			(MC15	FB)  : MUX 4		Ref (F84fb)
+AIO1			(MC25	P)   : MUX 5		Ref (G99p)
+LAIO3			(MC4	FB)  : MUX 6		Ref (B18fb)
+AIO2			(MC26	P)   : MUX 7		Ref (G101p)
+DAL1			(MC10	P)   : MUX 8		Ref (D61p)
+SAB			(MC1	P)   : MUX 9		Ref (A6p)
+DAL7			(MC8	P)   : MUX 11		Ref (C40p)
+DAL6			(MC9	P)   : MUX 12		Ref (C46p)
+BUFCTL			(MC22	P)   : MUX 13		Ref (F83p)
+BIAKO			(MC11	P)   : MUX 15		Ref (E67p)
+DAL4			(MC7	P)   : MUX 17		Ref (C38p)
+LBS0			(MC19	FB)  : MUX 18		Ref (H113fb)
+DAL3			(MC17	P)   : MUX 19		Ref (F86p)
+DAL5			(MC12	P)   : MUX 20		Ref (E73p)
+DIN			(MC2	FB)  : MUX 21		Ref (A12fb)
+DAL2			(MC14	P)   : MUX 22		Ref (E80p)
+BSYNC			(MC16	P)   : MUX 23		Ref (F85p)
+AIO0			(MC24	P)   : MUX 25		Ref (G97p)
+LAIO2			(MC5	FB)  : MUX 27		Ref (B30fb)
+AIO3			(MC27	P)   : MUX 31		Ref (G104p)
+DMAACT			(MC18	FB)  : MUX 33		Ref (G112fb)
+RDMEM			(MC13	FB)  : MUX 35		Ref (E76fb)
+LBS1			(MC21	FB)  : MUX 37		Ref (H126fb)
+QDATA			(MC20	FB)  : MUX 38		Ref (H119fb)
+
+FanIn assignment for block C [27]
+{
+ABORT,
+BUFCTL,BSYNC,BDIN,BDOUT,BWTBT,BPOK,
+DALOE,DMAACT,
+IAKO,INIT,
+KW11,
+LAIO1,LTCSET,LAIO2,LBA0,LTCIE,LAIO3,LAIO0,
+MAINT,
+PUP,
+RXACKC,RXACKA,
+SCTL,
+TXACKC,TXACKA,
+XMTIRQA,
+}
+Multiplexer assignment for block C
+PUP			(MC6	FB)  : MUX 0		Ref (B23fb)
+BUFCTL			(MC25	P)   : MUX 1		Ref (F83p)
+LAIO1			(MC10	FB)  : MUX 3		Ref (B31fb)
+BSYNC			(MC15	P)   : MUX 5		Ref (F85p)
+KW11			(MC14	FB)  : MUX 6		Ref (F83fb)
+ABORT			(MC1	P)   : MUX 7		Ref (A3p)
+BDIN			(MC5	P)   : MUX 9		Ref (B19p)
+SCTL			(MC24	P)   : MUX 12		Ref (A14p)
+BDOUT			(MC3	P)   : MUX 13		Ref (B17p)
+MAINT			(MC16	FB)  : MUX 14		Ref (F87fb)
+IAKO			(MC13	FB)  : MUX 15		Ref (E78fb)
+BWTBT			(MC12	P)   : MUX 16		Ref (D59p)
+LTCSET			(MC19	FB)  : MUX 17		Ref (H121fb)
+LAIO2			(MC9	FB)  : MUX 19		Ref (B30fb)
+DALOE			(MC2	P)   : MUX 20		Ref (A13p)
+LBA0			(MC8	FB)  : MUX 21		Ref (B26fb)
+RXACKC			(MC23	FB)  : MUX 23		Ref (H128fb)
+BPOK			(MC27	P)   : MUX 24		Ref (G105p)
+LTCIE			(MC17	FB)  : MUX 25		Ref (F96fb)
+DMAACT			(MC18	FB)  : MUX 27		Ref (G112fb)
+LAIO3			(MC4	FB)  : MUX 28		Ref (B18fb)
+TXACKC			(MC20	FB)  : MUX 29		Ref (H124fb)
+XMTIRQA			(MC26	P)   : MUX 31		Ref (H117p)
+LAIO0			(MC11	FB)  : MUX 33		Ref (B32fb)
+INIT			(MC7	P)   : MUX 34		Ref (B25p)
+RXACKA			(MC22	FB)  : MUX 35		Ref (H127fb)
+TXACKA			(MC21	FB)  : MUX 39		Ref (H125fb)
+
+FanIn assignment for block D [27]
+{
+DALOE,DMAACT,
+INIT,
+LBS1,LBS0,LSLU,LCON,LROM,LAIO2,LAIO0,LAIO3,LAIO1,
+MAP,MAINT,
+PUP,
+QDATA,
+RXIRQA,RCVIRQA,RCVIRQC,RXIRQC,
+SAB,STRB,
+TXIRQC,TXIRQA,
+WEROM,
+XMTIRQA,XMTIRQC,
+}
+Multiplexer assignment for block D
+DALOE			(MC2	P)   : MUX 0		Ref (A13p)
+LBS1			(MC21	FB)  : MUX 1		Ref (H126fb)
+LBS0			(MC19	FB)  : MUX 2		Ref (H113fb)
+XMTIRQA			(MC22	P)   : MUX 3		Ref (H117p)
+RXIRQA			(MC17	FB)  : MUX 5		Ref (G109fb)
+MAP			(MC27	P)   : MUX 6		Ref (G107p)
+LSLU			(MC11	FB)  : MUX 8		Ref (F81fb)
+SAB			(MC1	P)   : MUX 9		Ref (A6p)
+RCVIRQA			(MC23	P)   : MUX 13		Ref (H115p)
+LCON			(MC12	FB)  : MUX 14		Ref (F82fb)
+TXIRQC			(MC9	FB)  : MUX 15		Ref (C47fb)
+INIT			(MC5	P)   : MUX 16		Ref (B25p)
+LROM			(MC14	FB)  : MUX 17		Ref (F92fb)
+PUP			(MC4	FB)  : MUX 18		Ref (B23fb)
+LAIO2			(MC6	FB)  : MUX 19		Ref (B30fb)
+TXIRQA			(MC10	FB)  : MUX 21		Ref (C48fb)
+MAINT			(MC13	FB)  : MUX 22		Ref (F87fb)
+WEROM			(MC15	FB)  : MUX 23		Ref (F95fb)
+STRB			(MC26	FB)  : MUX 24		Ref (GCLR)
+RCVIRQC			(MC24	P)   : MUX 25		Ref (H118p)
+DMAACT			(MC18	FB)  : MUX 27		Ref (G112fb)
+RXIRQC			(MC16	FB)  : MUX 31		Ref (G108fb)
+XMTIRQC			(MC25	P)   : MUX 32		Ref (H128p)
+LAIO0			(MC8	FB)  : MUX 33		Ref (B32fb)
+LAIO3			(MC3	FB)  : MUX 34		Ref (B18fb)
+QDATA			(MC20	FB)  : MUX 38		Ref (H119fb)
+LAIO1			(MC7	FB)  : MUX 39		Ref (B31fb)
+
+FanIn assignment for block E [27]
+{
+ALE,
+BUFCTL,BSYNC,BDIN,
+CLOCK,
+DRPLY,DSYNC,DMAACT,DALOE,
+EVENT.AP,
+IACK1,IACK3,IACK2,IACK0,IAKO,
+LAIO1,LAIO0,LAIO2,LAIO3,LTCIE,
+RXACKC,RPLY,RXACKA,
+SCTL,
+TXACKA,TXACKC,
+XXL_421,
+}
+Multiplexer assignment for block E
+IACK1			(MC2	FB)  : MUX 0		Ref (A7fb)
+BUFCTL			(MC25	P)   : MUX 1		Ref (F83p)
+IACK3			(MC1	FB)  : MUX 2		Ref (A1fb)
+LAIO1			(MC9	FB)  : MUX 3		Ref (B31fb)
+ALE			(MC27	FB)  : MUX 4		Ref (OE2)
+BSYNC			(MC14	P)   : MUX 5		Ref (F85p)
+CLOCK			(MC26	P)   : MUX 6		Ref (G109p)
+DRPLY			(MC11	FB)  : MUX 7		Ref (C44fb)
+SCTL			(MC24	P)   : MUX 8		Ref (A14p)
+BDIN			(MC6	P)   : MUX 9		Ref (B19p)
+LAIO0			(MC10	FB)  : MUX 11		Ref (B32fb)
+LAIO2			(MC8	FB)  : MUX 13		Ref (B30fb)
+LAIO3			(MC5	FB)  : MUX 14		Ref (B18fb)
+IACK2			(MC3	FB)  : MUX 15		Ref (A9fb)
+IACK0			(MC13	FB)  : MUX 17		Ref (E79fb)
+XXL_421			(MC17	FB)  : MUX 19		Ref (G106fb)
+DSYNC			(MC7	FB)  : MUX 20		Ref (B20fb)
+TXACKA			(MC21	FB)  : MUX 21		Ref (H125fb)
+RXACKC			(MC23	FB)  : MUX 23		Ref (H128fb)
+RPLY			(MC19	FB)  : MUX 24		Ref (H118fb)
+DMAACT			(MC18	FB)  : MUX 27		Ref (G112fb)
+DALOE			(MC4	P)   : MUX 28		Ref (A13p)
+TXACKC			(MC20	FB)  : MUX 29		Ref (H124fb)
+IAKO			(MC12	FB)  : MUX 31		Ref (E78fb)
+LTCIE			(MC16	FB)  : MUX 33		Ref (F96fb)
+RXACKA			(MC22	FB)  : MUX 35		Ref (H127fb)
+EVENT.AP		(MC15	FB)  : MUX 37		Ref (F90fb)
+
+FanIn assignment for block F [27]
+{
+ASSEVENT,
+BSACK,
+DALOE,DAL0,DAL7,DAL12,DAL3,DAL6,DAL11,DAL10,DAL4,DAL5,DAL8,DAL9,DAL2,DMAACT,DAL1,DAL8.OE,
+INIT,
+KW11,
+LAIO2,LAIO3,LBS1,LBS0,LAIO0,
+QSYNC,
+SCTL,
+}
+Multiplexer assignment for block F
+DALOE			(MC1	P)   : MUX 0		Ref (A13p)
+DAL0			(MC8	P)   : MUX 1		Ref (C37p)
+DAL7			(MC10	P)   : MUX 3		Ref (C40p)
+DAL12			(MC20	P)   : MUX 4		Ref (F93p)
+LAIO2			(MC6	FB)  : MUX 5		Ref (B30fb)
+LAIO3			(MC2	FB)  : MUX 6		Ref (B18fb)
+LBS1			(MC25	FB)  : MUX 7		Ref (H126fb)
+SCTL			(MC26	P)   : MUX 8		Ref (A14p)
+BSACK			(MC27	P)   : MUX 9		Ref (H120p)
+DAL3			(MC17	P)   : MUX 11		Ref (F86p)
+DAL6			(MC11	P)   : MUX 12		Ref (C46p)
+DAL11			(MC12	P)   : MUX 13		Ref (D51p)
+DAL10			(MC21	P)   : MUX 14		Ref (F94p)
+INIT			(MC4	P)   : MUX 16		Ref (B25p)
+DAL4			(MC9	P)   : MUX 17		Ref (C38p)
+LBS0			(MC23	FB)  : MUX 18		Ref (H113fb)
+DAL5			(MC14	P)   : MUX 20		Ref (E73p)
+DAL8			(MC18	P)   : MUX 21		Ref (F88p)
+QSYNC			(MC24	FB)  : MUX 23		Ref (H122fb)
+DAL9			(MC19	P)   : MUX 24		Ref (F91p)
+ASSEVENT		(MC3	FB)  : MUX 26		Ref (B22fb)
+LAIO0			(MC7	FB)  : MUX 29		Ref (B32fb)
+DAL2			(MC15	P)   : MUX 32		Ref (E80p)
+DMAACT			(MC22	FB)  : MUX 33		Ref (G112fb)
+DAL1			(MC13	P)   : MUX 36		Ref (D61p)
+DAL8.OE			(MC5	FB)  : MUX 37		Ref (B28fb)
+KW11			(MC16	FB)  : MUX 38		Ref (F83fb)
+
+FanIn assignment for block G [27]
+{
+CNT1,CNT2,CNT4,CNT3,CNT6,CNT0,CNT5,CNT7,
+DMA0,DMA2,DMG,DMA1,
+IAKO,INIT,
+KW11,
+LSLU,LCON,LROM,
+RCVIRQC,RCVIRQA,RXACKC,RXACKA,
+SACK,SACK2,SACK3,
+TOY,TXACKC,
+}
+Multiplexer assignment for block G
+TOY			(MC7	FB)  : MUX 0		Ref (F84fb)
+SACK			(MC8	FB)  : MUX 1		Ref (F89fb)
+LSLU			(MC4	FB)  : MUX 2		Ref (F81fb)
+CNT1			(MC20	FB)  : MUX 4		Ref (H114fb)
+IAKO			(MC3	FB)  : MUX 5		Ref (E78fb)
+CNT2			(MC10	FB)  : MUX 6		Ref (G97fb)
+RCVIRQC			(MC27	P)   : MUX 7		Ref (H118p)
+CNT4			(MC12	FB)  : MUX 8		Ref (G100fb)
+RCVIRQA			(MC26	P)   : MUX 9		Ref (H115p)
+LCON			(MC5	FB)  : MUX 10		Ref (F82fb)
+KW11			(MC6	FB)  : MUX 12		Ref (F83fb)
+SACK2			(MC16	FB)  : MUX 13		Ref (G105fb)
+INIT			(MC1	P)   : MUX 14		Ref (B25p)
+DMA0			(MC19	FB)  : MUX 15		Ref (G111fb)
+CNT3			(MC11	FB)  : MUX 16		Ref (G98fb)
+DMA2			(MC17	FB)  : MUX 17		Ref (G107fb)
+DMG			(MC2	FB)  : MUX 19		Ref (D63fb)
+CNT6			(MC14	FB)  : MUX 22		Ref (G103fb)
+CNT0			(MC21	FB)  : MUX 26		Ref (H115fb)
+RXACKC			(MC25	FB)  : MUX 27		Ref (H128fb)
+CNT5			(MC13	FB)  : MUX 30		Ref (G101fb)
+DMA1			(MC18	FB)  : MUX 31		Ref (G110fb)
+SACK3			(MC22	FB)  : MUX 32		Ref (H116fb)
+CNT7			(MC15	FB)  : MUX 34		Ref (G104fb)
+RXACKA			(MC24	FB)  : MUX 35		Ref (H127fb)
+LROM			(MC9	FB)  : MUX 37		Ref (F92fb)
+TXACKC			(MC23	FB)  : MUX 39		Ref (H124fb)
+
+FanIn assignment for block H [24]
+{
+BRPLY,BS0,BS1,
+CLOCK,CNT0,
+DIN,
+INIT,
+LTCSET.AR,
+QBUS2,QBUS0,QBUS1,
+RPLY,RXIRQC,RXIRQA,RRPLY,RCVIRQA,RCVIRQC,
+SACK2,SCTL,
+TXIRQA,TXIRQC,TIMEOUT,
+XMTIRQA,XMTIRQC,
+}
+Multiplexer assignment for block H
+DIN			(MC3	FB)  : MUX 1		Ref (A12fb)
+RPLY			(MC14	FB)  : MUX 2		Ref (H118fb)
+CLOCK			(MC22	P)   : MUX 4		Ref (G109p)
+SACK2			(MC9	FB)  : MUX 5		Ref (G105fb)
+BRPLY			(MC7	P)   : MUX 7		Ref (E65p)
+TXIRQA			(MC6	FB)  : MUX 9		Ref (C48fb)
+SCTL			(MC17	P)   : MUX 12		Ref (A14p)
+RXIRQC			(MC10	FB)  : MUX 13		Ref (G108fb)
+BS0			(MC23	P)   : MUX 14		Ref (H123p)
+QBUS2			(MC15	FB)  : MUX 16		Ref (H120fb)
+BS1			(MC24	P)   : MUX 18		Ref (H125p)
+RXIRQA			(MC11	FB)  : MUX 19		Ref (G109fb)
+RRPLY			(MC13	FB)  : MUX 20		Ref (H117fb)
+XMTIRQA			(MC18	P)   : MUX 21		Ref (H117p)
+RCVIRQA			(MC19	P)   : MUX 23		Ref (H115p)
+RCVIRQC			(MC20	P)   : MUX 25		Ref (H118p)
+QBUS0			(MC2	FB)  : MUX 27		Ref (A10fb)
+CNT0			(MC12	FB)  : MUX 28		Ref (H115fb)
+TXIRQC			(MC5	FB)  : MUX 29		Ref (C47fb)
+XMTIRQC			(MC21	P)   : MUX 32		Ref (H128p)
+INIT			(MC4	P)   : MUX 34		Ref (B25p)
+QBUS1			(MC16	FB)  : MUX 35		Ref (H123fb)
+TIMEOUT			(MC8	FB)  : MUX 36		Ref (G99fb)
+LTCSET.AR		(MC1	FB)  : MUX 38		Ref (A4fb)
+
+Creating JEDEC file PDP11V23.jed ...
+
+PLCC84 programmed logic:
+-----------------------------------
+ASSEVENT.D = (AIO0 & !AIO1 & AIO2 & !AIO3 & !DAL0.PIN & !DAL1.PIN & !DAL2.PIN & !DAL3.PIN & !DAL4.PIN & !DAL5.PIN & DAL6.PIN & !DAL7.PIN);
+
+BBS7 = !QBS7.Q;
+
+!BDIN = ((!LAIO2.Q & LAIO3.Q & !LBS0.Q & LBS1.Q & QDATA.Q)
+	# DIN.Q);
+
+XXL_421.D = ((!DMA0.Q & DMA1.Q & !DMA2.Q & DMG.Q)
+	# (!DMA0.Q & !DMA1.Q & DMA2.Q));
+
+!BDOUT = (!LAIO2.Q & !LAIO3.Q & !LBS0.Q & LBS1.Q & QDATA.Q);
+
+!BIAKO = (IAKO.Q & !RXACKA.Q & !RXACKC.Q & !TXACKA.Q & !TXACKC.Q);
+
+!BWTBT = ((!LAIO2.Q & !LAIO3.Q & LAIO0.Q & !LAIO1.Q & QDATA.Q)
+	# (!LAIO2.Q & !LAIO3.Q & SAB.Q)
+	# (!LAIO2.Q & !LAIO3.Q & !LAIO0.Q & LAIO1.Q & QDATA.Q));
+
+!BRPLY = (DMAACT.Q & DRPLY.Q);
+
+!BSYNC = (!DMAACT.Q & QSYNC.Q);
+
+CNT1.T = CNT0.Q;
+
+CNT2.T = (CNT0.Q & CNT1.Q);
+
+CNT3.T = (CNT0.Q & CNT1.Q & CNT2.Q);
+
+CNT4.T = (CNT0.Q & CNT1.Q & CNT2.Q & CNT3.Q);
+
+CNT5.T = (CNT0.Q & CNT1.Q & CNT2.Q & CNT3.Q & CNT4.Q);
+
+CNT6.T = (CNT0.Q & CNT1.Q & CNT2.Q & CNT3.Q & CNT4.Q & CNT5.Q);
+
+CNT7.T = (CNT0.Q & CNT1.Q & CNT2.Q & CNT3.Q & CNT4.Q & CNT5.Q & CNT6.Q);
+
+!CON = ((!LAIO2.Q & !LBS0.Q & LBS1.Q & LCON.Q & !STRB & LAIO0.Q)
+	# (!LAIO2.Q & !LBS0.Q & LBS1.Q & LCON.Q & !STRB & LAIO3.Q));
+
+DAL0 = ((BPOK & !LAIO2.Q & LAIO3.Q & MAINT.Q)
+	# (BPOK & LAIO2.Q & LAIO3.Q & !LAIO0.Q & LAIO1.Q & PUP.Q));
+
+DAL1 = ((!LAIO2.Q & LAIO3.Q & MAINT.Q)
+	# (LAIO2.Q & LAIO3.Q & !LAIO0.Q & LAIO1.Q & PUP.Q));
+
+DAL2 = ((IAKO.Q & !RXACKC.Q & !RXACKA.Q & TXACKA.Q)
+	# (IAKO.Q & !RXACKC.Q & TXACKC.Q));
+
+DAL4 = ((IAKO.Q & RXACKC.Q)
+	# (!LAIO2.Q & LAIO3.Q & MAINT.Q)
+	# (IAKO.Q & TXACKC.Q));
+
+DAL3 = 0;
+
+DAL5 = ((IAKO.Q & TXACKC.Q)
+	# (IAKO.Q & RXACKC.Q));
+
+DAL6 = ((!LAIO2.Q & LAIO3.Q & KW11.Q & LTCIE.Q)
+	# (IAKO.Q & !RXACKC.Q & !TXACKC.Q & RXACKA.Q)
+	# (!LAIO2.Q & LAIO3.Q & MAINT.Q)
+	# (IAKO.Q & !RXACKC.Q & TXACKA.Q & !TXACKC.Q));
+
+DAL7 = ((KW11.Q & !LAIO2.Q & LAIO3.Q & LTCSET.Q)
+	# (IAKO.Q & !RXACKC.Q & !TXACKC.Q & TXACKA.Q)
+	# (IAKO.Q & RXACKA.Q & !RXACKC.Q & !TXACKC.Q));
+
+DAL9 = 0;
+
+DAL8 = 0;
+
+DAL10 = 0;
+
+DAL11 = 0;
+
+DAL12 = 0;
+
+DALOE = ((!BUFCTL & !LAIO2.Q & LAIO3.Q & KW11.Q & !LBS0.Q & LBS1.Q)
+	# (!BUFCTL & !LAIO2.Q & LAIO3.Q & LBS0.Q & !LBS1.Q & MAINT.Q)
+	# (!BUFCTL & !LAIO2.Q & LAIO3.Q & !LBS0.Q & LBS1.Q & TOY.Q)
+	# (!IACK0.Q & !IACK1.Q & IACK2.Q & !IACK3.Q)
+	# (!BUFCTL & !LAIO0.Q & LAIO1.Q & LAIO2.Q & LAIO3.Q & PUP.Q));
+
+DIN.D = ((!IACK3.Q & IACK2.Q & !SCTL)
+	# (IACK1.Q & !IACK3.Q & !IACK2.Q)
+	# (!IACK0.Q & !IACK3.Q & IACK2.Q)
+	# (!IACK3.Q & !IACK2.Q & LAIO0.Q & !LAIO1.Q & LAIO2.Q & LAIO3.Q)
+	# (IACK0.Q & !IACK1.Q & !IACK3.Q));
+
+!DMA0.D = ((DMA1.Q & !DMA0.Q & DMG.Q)
+	# (DMA2.Q & !DMA0.Q & !SACK.Q)
+	# (DMA2.Q & !SACK.Q & !SACK2.Q & !SACK3.Q)
+	# (DMA1.Q & DMA2.Q)
+	# (!DMA1.Q & !DMA2.Q & DMA0.Q));
+
+DMA1.D = ((!DMA2.Q & DMA0.Q)
+	# (!DMA1.Q & DMA0.Q & !SACK.Q & !SACK2.Q & !SACK3.Q)
+	# (DMA1.Q & DMA2.Q & !DMA0.Q)
+	# (DMA1.Q & !DMA2.Q & !DMG.Q));
+
+DMA2.D = ((DMA2.Q & !DMA0.Q)
+	# (DMA1.Q & !DMA0.Q & DMG.Q)
+	# (!DMA1.Q & DMA2.Q));
+
+DMAACT.D = ((!DMA1.Q & DMA2.Q & SACK2.Q)
+	# (!DMA1.Q & DMA2.Q & SACK.Q)
+	# (!DMA1.Q & DMA2.Q & SACK3.Q)
+	# (!DMA0.Q & DMA1.Q & !DMA2.Q & DMG.Q)
+	# (!DMA0.Q & !DMA1.Q & DMA2.Q));
+
+DMG.D = ((!LAIO1.Q & !LAIO2.Q & LAIO3.Q & !MAP & !LBS0.Q & !LBS1.Q)
+	# (LAIO1.Q & LAIO2.Q & LAIO3.Q & !MAP & LAIO0.Q));
+
+EVENT.D = !LTCIE.Q;
+
+DV = ((!LAIO2.Q & LAIO3.Q & !LBS0.Q & LBS1.Q)
+	# (!LAIO0.Q & LAIO1.Q & LAIO2.Q & LAIO3.Q & !SCTL)
+	# (LAIO0.Q & !LAIO1.Q & LAIO2.Q & LAIO3.Q));
+
+EXTIO = (!KW11.Q & !LROM.Q & !LCON.Q & !LSLU.Q & !TOY.Q);
+
+IACK1.D = ((IACK1.Q & !IACK3.Q & !IACK0.Q)
+	# (!IACK1.Q & !IACK3.Q & IACK0.Q)
+	# (IACK1.Q & !IACK3.Q & IACK2.Q & !SCTL));
+
+IACK2.D = ((!IACK1.Q & IACK2.Q & !IACK3.Q)
+	# (!IACK0.Q & IACK2.Q & !IACK3.Q)
+	# (IACK2.Q & !IACK3.Q & !SCTL)
+	# (IACK0.Q & IACK1.Q & !IACK2.Q & !IACK3.Q));
+
+IACK3.D = ((!IACK0.Q & !IACK1.Q & !IACK2.Q & IACK3.Q)
+	# (IACK0.Q & IACK1.Q & IACK2.Q & !IACK3.Q & SCTL));
+
+IAKO.D = ((!IACK1.Q & IACK2.Q & !IACK3.Q)
+	# (!IACK0.Q & IACK2.Q & !IACK3.Q)
+	# (IACK2.Q & !IACK3.Q & !SCTL)
+	# (IACK0.Q & IACK1.Q & !IACK2.Q & !IACK3.Q));
+
+INIT.D = !DAL7.PIN;
+
+KW11.D = (DAL1.PIN & DAL2.PIN & !DAL3.PIN & !DAL4.PIN & DAL5.PIN & DAL6.PIN & !DAL7.PIN & DAL8.PIN & DAL9.PIN & DAL10.PIN & DAL11.PIN & DAL12.PIN);
+
+LAIO0.D = ((!AIO2 & !AIO3 & !DAL0.PIN)
+	# (!AIO2 & !AIO3 & !AIO1)
+	# (AIO2 & AIO3 & AIO0)
+	# (AIO2 & AIO3 & !AIO1));
+
+LAIO2.D = ((AIO2 & !AIO3 & !AIO1)
+	# (AIO2 & AIO3 & AIO0)
+	# (AIO2 & AIO3 & AIO1));
+
+LAIO1.D = ((AIO1 & AIO3 & !AIO0)
+	# (!AIO2 & !AIO3 & DAL0.PIN)
+	# (!AIO1 & !AIO2 & !AIO3)
+	# (AIO1 & AIO2 & AIO3));
+
+LAIO3.D = AIO3;
+
+LBA0.D = DAL0.PIN;
+
+LBS0.D = BS0;
+
+LBS1.D = BS1;
+
+LCON.D = (!DAL3.PIN & DAL4.PIN & DAL5.PIN & DAL6.PIN & !DAL7.PIN & DAL8.PIN & DAL9.PIN & DAL10.PIN & DAL11.PIN & DAL12.PIN);
+
+LROM.D = ((DAL9.PIN & DAL10.PIN & !DAL11.PIN & DAL12.PIN)
+	# (DAL9.PIN & !DAL10.PIN & DAL11.PIN & !DAL12.PIN));
+
+LSLU.D = (!DAL3.PIN & !DAL4.PIN & !DAL5.PIN & DAL6.PIN & !DAL7.PIN & DAL8.PIN & !DAL9.PIN & DAL10.PIN & DAL11.PIN & DAL12.PIN);
+
+LTCIE.D = DAL6.PIN;
+
+LTCSET.D = 1;
+
+MAINT.D = (!DAL1.PIN & !DAL2.PIN & DAL3.PIN & !DAL4.PIN & DAL5.PIN & DAL6.PIN & DAL7.PIN & DAL8.PIN & DAL9.PIN & DAL10.PIN & DAL11.PIN & DAL12.PIN);
+
+ODT.D = !DAL7.PIN;
+
+OEBUS = ((DMAACT.Q & !BSACK & RDMEM.Q)
+	# (!DMAACT.Q & SAB.Q)
+	# (!DMAACT.Q & !LAIO2.Q & !LAIO3.Q & !LBS0.Q & LBS1.Q & QDATA.Q));
+
+!OEX = (!DMAACT.Q & !LBS0.Q & !LBS1.Q);
+
+!ONBIRQ = ((!TXIRQA.Q & XMTIRQA)
+	# (!TXIRQC.Q & XMTIRQC)
+	# (RCVIRQA & !RXIRQA.Q)
+	# (RCVIRQC & !RXIRQC.Q));
+
+PUP.D = (!DAL0.PIN & !DAL2.PIN & !DAL3.PIN & !DAL4.PIN & !DAL5.PIN & !DAL6.PIN & !DAL7.PIN);
+
+QBUS1.D = ((QBUS1.Q & !QBUS2.Q & !RPLY.Q)
+	# (QBUS0.Q & !QBUS1.Q & !QBUS2.Q)
+	# (!QBUS0.Q & QBUS1.Q & !QBUS2.Q));
+
+QBUS2.D = ((!QBUS1.Q & QBUS2.Q)
+	# (QBUS1.Q & !QBUS2.Q & QBUS0.Q & RPLY.Q));
+
+QDATA.D = ((!QBUS1.Q & QBUS2.Q & !QBUS0.Q & !SCTL)
+	# (QBUS1.Q & !QBUS2.Q));
+
+QSYNC.D = ((QBUS0.Q & !QBUS2.Q)
+	# (QBUS1.Q & !QBUS2.Q)
+	# (!QBUS0.Q & !QBUS1.Q & QBUS2.Q));
+
+RDMEM.D = 0;
+
+!ROM = ((!LAIO2.Q & !LBS0.Q & LBS1.Q & LROM.Q & !STRB & LAIO3.Q)
+	# (!LAIO2.Q & !LBS0.Q & LBS1.Q & LROM.Q & !STRB & LAIO0.Q & LAIO1.Q & WEROM.Q));
+
+RPLY.D = RRPLY.Q;
+
+RXACKA.D = (RCVIRQA & !RXIRQA.Q);
+
+RXACKC.D = (RCVIRQC & !RXIRQC.Q);
+
+RXIRQA.D = 0;
+
+RXIRQC.D = 0;
+
+SACK.D = !BSACK;
+
+SACK2.D = SACK.Q;
+
+SACK3.D = SACK2.Q;
+
+TIMEOUT = (CNT4.Q & CNT5.Q & CNT6.Q & CNT7.Q);
+
+!SLU = ((!LAIO2.Q & !LBS0.Q & LBS1.Q & LSLU.Q & !STRB & LAIO0.Q)
+	# (!LAIO2.Q & !LBS0.Q & LBS1.Q & LSLU.Q & !STRB & LAIO3.Q));
+
+TOY.D = (DAL1.PIN & DAL2.PIN & !DAL3.PIN & DAL4.PIN & !DAL5.PIN & DAL6.PIN & !DAL7.PIN & DAL8.PIN & DAL9.PIN & DAL10.PIN & DAL11.PIN & DAL12.PIN);
+
+!TOYCE = ((!LAIO2.Q & !LBS0.Q & LBS1.Q & !SCTL & TOY.Q & LAIO1.Q)
+	# (!LAIO2.Q & !LBS0.Q & LBS1.Q & !SCTL & TOY.Q & LAIO3.Q));
+
+TXACKA.D = (!TXIRQA.Q & XMTIRQA);
+
+TXACKC.D = (!TXIRQC.Q & XMTIRQC);
+
+TXIRQA.D = 0;
+
+TXIRQC.D = 0;
+
+WEROM.D = DAL0.PIN;
+
+BDMGO = !XXL_421.Q;
+
+!ABORT = (!SCTL & TIMEOUT);
+
+CNT0.T = !TIMEOUT;
+
+!CONT = ((!IACK0.Q & !IACK1.Q & !IACK2.Q & IACK3.Q)
+	# (IACK0.Q & IACK1.Q & IACK2.Q & !IACK3.Q)
+	# (!IACK0.Q & !IACK1.Q & IACK2.Q & !IACK3.Q)
+	# (!DMA0.Q & DMA1.Q & DMA2.Q)
+	# (!LAIO2.Q & LBS0.Q)
+	# (!LAIO2.Q & LBS1.Q & !SCTL & !EXTIO)
+	# (LAIO3.Q & !LBS1.Q & !LAIO0.Q & LAIO1.Q)
+	# (!LAIO2.Q & !LAIO3.Q & !LBS1.Q)
+	# (LAIO2.Q & !LAIO3.Q & !LAIO1.Q)
+	# (LAIO2.Q & LAIO3.Q & !LAIO0.Q & LAIO1.Q)
+	# (!SCTL & TIMEOUT)
+	# (!QBUS1.Q & QBUS2.Q));
+
+DRPLY.D = ((!BSYNC.PIN & !BDOUT.PIN)
+	# (!BSYNC.PIN & !BDIN.PIN));
+
+DSYNC.D = (!BSYNC.PIN & DMAACT.Q);
+
+IACK0.D = ((IACK1.Q & !IACK2.Q & !IACK3.Q & !RXACKA.Q & !RXACKC.Q & !TXACKA.Q & !TXACKC.Q)
+	# (!IACK0.Q & IACK1.Q & !IACK3.Q & RPLY.Q)
+	# (!IACK0.Q & !IACK2.Q & !IACK3.Q & LAIO0.Q & !LAIO1.Q & LAIO2.Q & LAIO3.Q)
+	# (IACK0.Q & IACK1.Q & IACK2.Q & !IACK3.Q & !SCTL)
+	# (!IACK0.Q & IACK1.Q & !IACK2.Q & !IACK3.Q));
+
+!LB = ((!BDOUT.PIN & DMAACT.Q & !LBA0.Q)
+	# (DMAACT.Q & !BDIN.PIN)
+	# (!DMAACT.Q & BUFCTL & LAIO0.Q & !LAIO2.Q & !LAIO3.Q & !SCTL)
+	# (!DMAACT.Q & !BUFCTL & !LAIO2.Q & LAIO3.Q)
+	# (!BDOUT.PIN & BWTBT.PIN & DMAACT.Q));
+
+LE = (!ALE
+	# (!BSYNC.PIN & DMAACT.Q));
+
+MEMCE = ((DMAACT.Q & !BSYNC.PIN)
+	# (!DMAACT.Q & !LAIO2.Q & !LBS0.Q & !LBS1.Q));
+
+!OE = ((!DMAACT.Q & !BUFCTL & !LAIO2.Q & LAIO3.Q)
+	# (DMAACT.Q & !BDIN.PIN & !BSYNC.PIN));
+
+!OEDAL = ((DMAACT.Q & !BSACK & !RDMEM.Q)
+	# (!DMAACT.Q & !BIAKO & !BUFCTL & DIN.Q)
+	# (!DMAACT.Q & !LAIO2.Q & LAIO3.Q & !LBS0.Q & LBS1.Q & QDATA.Q));
+
+SAB.D = ((!QBUS1.Q & !QBUS2.Q & EXTIO & !LAIO2.Q & !LBS0.Q & LBS1.Q)
+	# (QBUS0.Q & !QBUS1.Q & !QBUS2.Q));
+
+QBS7.D = ((!QBUS1.Q & !QBUS2.Q & EXTIO & !LAIO2.Q & !LBS0.Q & LBS1.Q)
+	# (QBUS0.Q & !QBUS1.Q & !QBUS2.Q));
+
+QBUS0.D = ((!QBUS0.Q & QBUS1.Q & !QBUS2.Q)
+	# (QBUS1.Q & !QBUS2.Q & !RPLY.Q)
+	# (!QBUS1.Q & QBUS2.Q & SCTL)
+	# (!QBUS0.Q & !QBUS2.Q & EXTIO & !LAIO2.Q & !LBS0.Q & LBS1.Q)
+	# (QBUS0.Q & !QBUS1.Q & QBUS2.Q));
+
+RRPLY.D = !BRPLY.PIN;
+
+!UB = ((!DMAACT.Q & BUFCTL & LAIO1.Q & !LAIO2.Q & !LAIO3.Q & !SCTL)
+	# (!BDOUT.PIN & BWTBT.PIN & DMAACT.Q)
+	# (DMAACT.Q & !BDIN.PIN)
+	# (!DMAACT.Q & !BUFCTL & !LAIO2.Q & LAIO3.Q)
+	# (!BDOUT.PIN & DMAACT.Q & LBA0.Q));
+
+!WE = ((!DMAACT.Q & ABORT.PIN & BUFCTL & !LAIO2.Q & !LAIO3.Q & !SCTL)
+	# (DMAACT.Q & !BDOUT.PIN & !BSYNC.PIN));
+
+ASSEVENT.C = !ALE;
+
+XXL_421.C = CLK;
+
+XXL_421.AR = STRB;
+
+CNT1.C = CLK;
+
+CNT1.AR = STRB;
+
+CNT2.C = CLK;
+
+CNT2.AR = STRB;
+
+CNT3.C = CLK;
+
+CNT3.AR = STRB;
+
+CNT4.C = CLK;
+
+CNT4.AR = STRB;
+
+CNT5.C = CLK;
+
+CNT5.AR = STRB;
+
+CNT6.C = CLK;
+
+CNT6.AR = STRB;
+
+CNT7.C = CLK;
+
+CNT7.AR = STRB;
+
+DAL0.OE = DALOE;
+
+DAL1.OE = DALOE;
+
+DAL2.OE = DALOE;
+
+DAL4.OE = DALOE;
+
+DAL3.OE = DALOE;
+
+DAL5.OE = DALOE;
+
+DAL6.OE = DALOE;
+
+DAL7.OE = DALOE;
+
+DAL9.OE = DALOE;
+
+!DAL8.OE = (!DALOE
+	# (!LAIO2.Q & LAIO3.Q & !LBS0.Q & LBS1.Q & TOY.Q));
+
+DAL10.OE = DALOE;
+
+DAL11.OE = DALOE;
+
+DAL12.OE = DALOE;
+
+DIN.C = CLK;
+
+DIN.AR = STRB;
+
+DMA0.C = CLK;
+
+DMA0.AR = STRB;
+
+DMA1.C = CLK;
+
+DMA1.AR = STRB;
+
+DMA2.C = CLK;
+
+DMA2.AR = STRB;
+
+DMAACT.C = CLK;
+
+DMAACT.AR = STRB;
+
+DMG.C = CLK;
+
+DMG.AR = INIT.Q;
+
+EVENT.C = !CLOCK;
+
+EVENT.AP = (INIT.Q
+	# (ASSEVENT.Q & !SCTL));
+
+IACK1.C = CLK;
+
+IACK1.AR = STRB;
+
+IACK2.C = CLK;
+
+IACK2.AR = STRB;
+
+IACK3.C = CLK;
+
+IACK3.AR = STRB;
+
+IAKO.C = CLK;
+
+IAKO.AR = STRB;
+
+INIT.C = !ALE;
+
+INIT.CE = (AIO0 & !AIO1 & AIO2 & !AIO3 & !DAL0.PIN & !DAL1.PIN & DAL2.PIN & DAL3.PIN & !DAL4.PIN & !DAL5.PIN & !DAL6.PIN);
+
+KW11.C = !ALE;
+
+LAIO0.C = !ALE;
+
+LAIO2.C = !ALE;
+
+LAIO1.C = !ALE;
+
+LAIO3.C = !ALE;
+
+LBA0.C = !BSYNC.PIN;
+
+LBS0.C = !ALE;
+
+LBS1.C = !ALE;
+
+LCON.C = !ALE;
+
+LROM.C = !ALE;
+
+LSLU.C = !ALE;
+
+LTCIE.C = (KW11.Q & LAIO0.Q & !LAIO2.Q & !LAIO3.Q & !LBS0.Q & LBS1.Q & SCTL);
+
+LTCIE.AR = INIT.Q;
+
+LTCSET.C = !CLOCK;
+
+LTCSET.AR = (INIT.Q
+	# (KW11.Q & LAIO0.Q & !LAIO2.Q & !LAIO3.Q & !LBS0.Q & LBS1.Q & SCTL));
+
+MAINT.C = !ALE;
+
+ODT.C = !ALE;
+
+ODT.CE = (AIO0 & !AIO1 & AIO2 & !AIO3 & !DAL0.PIN & !DAL1.PIN & DAL2.PIN & DAL3.PIN & DAL4.PIN & !DAL5.PIN & !DAL6.PIN);
+
+PUP.C = !ALE;
+
+QBUS1.C = CLK;
+
+QBUS1.AR = STRB;
+
+QBUS2.C = CLK;
+
+QBUS2.AR = STRB;
+
+QDATA.C = CLK;
+
+QDATA.AR = STRB;
+
+QSYNC.C = CLK;
+
+QSYNC.AR = STRB;
+
+RDMEM.C = 0;
+
+RDMEM.AR = STRB;
+
+RDMEM.AP = (!BDIN.PIN & !BSYNC.PIN & DMAACT.Q & DSYNC.Q);
+
+RPLY.C = CLK;
+
+RPLY.AR = INIT.Q;
+
+RXACKA.C = DIN.Q;
+
+RXACKA.AR = INIT.Q;
+
+RXACKC.C = DIN.Q;
+
+RXACKC.AR = INIT.Q;
+
+RXIRQA.C = RCVIRQA;
+
+RXIRQA.AR = INIT.Q;
+
+RXIRQA.AP = (IAKO.Q & RXACKA.Q & !RXACKC.Q & !TXACKC.Q);
+
+RXIRQC.C = RCVIRQC;
+
+RXIRQC.AR = INIT.Q;
+
+RXIRQC.AP = (IAKO.Q & RXACKC.Q);
+
+SACK.C = CLK;
+
+SACK.AR = INIT.Q;
+
+SACK2.C = CLK;
+
+SACK2.AR = INIT.Q;
+
+SACK3.C = CLK;
+
+SACK3.AR = INIT.Q;
+
+TOY.C = !ALE;
+
+TXACKA.C = DIN.Q;
+
+TXACKA.AR = INIT.Q;
+
+TXACKC.C = DIN.Q;
+
+TXACKC.AR = INIT.Q;
+
+TXIRQA.C = XMTIRQA;
+
+TXIRQA.AR = INIT.Q;
+
+TXIRQA.AP = (IAKO.Q & !RXACKA.Q & !RXACKC.Q & TXACKA.Q & !TXACKC.Q);
+
+TXIRQC.C = XMTIRQC;
+
+TXIRQC.AR = INIT.Q;
+
+TXIRQC.AP = (IAKO.Q & !RXACKC.Q & TXACKC.Q);
+
+WEROM.C = (KW11.Q & LAIO0.Q & !LAIO2.Q & !LAIO3.Q & !LBS0.Q & LBS1.Q & SCTL);
+
+WEROM.AR = INIT.Q;
+
+CNT0.C = CLK;
+
+CNT0.AR = STRB;
+
+DRPLY.C = CLK;
+
+DRPLY.AR = STRB;
+
+DSYNC.C = CLK;
+
+DSYNC.AR = STRB;
+
+IACK0.C = CLK;
+
+IACK0.AR = STRB;
+
+SAB.C = CLK;
+
+SAB.AR = STRB;
+
+QBS7.C = CLK;
+
+QBS7.AR = STRB;
+
+QBUS0.C = CLK;
+
+QBUS0.AR = STRB;
+
+RRPLY.C = CLK;
+
+RRPLY.AR = INIT.Q;
+
+
+PLCC84 Pin/Node Placement:
+------------------------------------
+Pin 1  = STRB;
+Pin 2  = ALE;
+Pin 4  = CONT; /* MC 16 */
+Pin 5  = SCTL; /* MC 14 */
+Pin 6  = DALOE; /* MC 13 */
+Pin 8  = BBS7; /* MC 11 */
+Pin 9  = DV; /* MC 8 */
+Pin 10 = SAB; /* MC  6 */
+Pin 11 = TOYCE; /* MC  5 */
+Pin 12 = ABORT; /* MC  3 */
+Pin 14 = TDI; /* MC 32 */ 
+Pin 15 = OEDAL; /* MC 29 */ 
+Pin 16 = OEBUS; /* MC 27 */ 
+Pin 17 = INIT; /* MC 25 */ 
+Pin 18 = ODT; /* MC 24 */ 
+Pin 20 = MEMCE; /* MC 21 */ 
+Pin 21 = BDIN; /* MC 19 */ 
+Pin 22 = BDOUT; /* MC 17 */ 
+Pin 23 = TMS; /* MC 48 */ 
+Pin 24 = DAL6; /* MC 46 */ 
+Pin 25 = LB; /* MC 45 */ 
+Pin 27 = UB; /* MC 43 */ 
+Pin 28 = DAL7; /* MC 40 */ 
+Pin 29 = DAL4; /* MC 38 */ 
+Pin 30 = DAL0; /* MC 37 */ 
+Pin 31 = WE; /* MC 35 */ 
+Pin 33 = ONBIRQ; /* MC 64 */ 
+Pin 34 = DAL1; /* MC 61 */ 
+Pin 35 = BWTBT; /* MC 59 */ 
+Pin 36 = ROM; /* MC 57 */ 
+Pin 37 = CON; /* MC 56 */ 
+Pin 39 = SLU; /* MC 53 */ 
+Pin 40 = DAL11; /* MC 51 */ 
+Pin 41 = OEX; /* MC 49 */ 
+Pin 44 = BRPLY; /* MC 65 */ 
+Pin 45 = BIAKO; /* MC 67 */ 
+Pin 46 = LE; /* MC 69 */ 
+Pin 48 = OE; /* MC 72 */ 
+Pin 49 = DAL5; /* MC 73 */ 
+Pin 50 = EVENT; /* MC 75 */ 
+Pin 51 = BDMGO; /* MC 77 */ 
+Pin 52 = DAL2; /* MC 80 */ 
+Pin 54 = BUFCTL; /* MC 83 */ 
+Pin 55 = BSYNC; /* MC 85 */ 
+Pin 56 = DAL3; /* MC 86 */ 
+Pin 57 = DAL8; /* MC 88 */ 
+Pin 58 = DAL9; /* MC 91 */ 
+Pin 60 = DAL12; /* MC 93 */ 
+Pin 61 = DAL10; /* MC 94 */ 
+Pin 62 = TCK; /* MC 96 */ 
+Pin 63 = AIO0; /* MC 97 */ 
+Pin 64 = AIO1; /* MC 99 */ 
+Pin 65 = AIO2; /* MC 101 */ 
+Pin 67 = AIO3; /* MC 104 */ 
+Pin 68 = BPOK; /* MC 105 */ 
+Pin 69 = MAP; /* MC 107 */ 
+Pin 70 = CLOCK; /* MC 109 */ 
+Pin 71 = TDO; /* MC 112 */ 
+Pin 73 = RCVIRQA; /* MC 115 */ 
+Pin 74 = XMTIRQA; /* MC 117 */ 
+Pin 75 = RCVIRQC; /* MC 118 */ 
+Pin 76 = BSACK; /* MC 120 */ 
+Pin 77 = BS0; /* MC 123 */ 
+Pin 79 = BS1; /* MC 125 */ 
+Pin 81 = XMTIRQC; /* MC 128 */ 
+Pin 83 = CLK;
+PINNODE 601 = IACK3; /* MC 1 Feedback */
+PINNODE 602 = QBS7; /* MC 2 Feedback */
+PINNODE 604 = LTCSET.AR; /* MC 4 Feedback */
+PINNODE 607 = IACK1; /* MC 7 Feedback */
+PINNODE 609 = IACK2; /* MC 9 Feedback */
+PINNODE 610 = QBUS0; /* MC 10 Feedback */
+PINNODE 612 = DIN; /* MC 12 Feedback */
+PINNODE 618 = LAIO3; /* MC 18 Feedback */
+PINNODE 620 = DSYNC; /* MC 20 Feedback */
+PINNODE 622 = ASSEVENT; /* MC 22 Feedback */
+PINNODE 623 = PUP; /* MC 23 Feedback */
+PINNODE 626 = LBA0; /* MC 26 Feedback */
+PINNODE 628 = DAL8.OE; /* MC 28 Feedback */
+PINNODE 630 = LAIO2; /* MC 30 Feedback */
+PINNODE 631 = LAIO1; /* MC 31 Feedback */
+PINNODE 632 = LAIO0; /* MC 32 Feedback */
+PINNODE 644 = DRPLY; /* MC 44 Feedback */
+PINNODE 647 = TXIRQC; /* MC 47 Feedback */
+PINNODE 648 = TXIRQA; /* MC 48 Feedback */
+PINNODE 663 = DMG; /* MC 63 Feedback */
+PINNODE 676 = RDMEM; /* MC 76 Feedback */
+PINNODE 678 = IAKO; /* MC 78 Feedback */
+PINNODE 679 = IACK0; /* MC 79 Feedback */
+PINNODE 681 = LSLU; /* MC 81 Feedback */
+PINNODE 682 = LCON; /* MC 82 Feedback */
+PINNODE 683 = KW11; /* MC 83 Feedback */
+PINNODE 684 = TOY; /* MC 84 Feedback */
+PINNODE 687 = MAINT; /* MC 87 Feedback */
+PINNODE 689 = SACK; /* MC 89 Feedback */
+PINNODE 690 = EVENT.AP; /* MC 90 Feedback */
+PINNODE 692 = LROM; /* MC 92 Feedback */
+PINNODE 695 = WEROM; /* MC 95 Feedback */
+PINNODE 696 = LTCIE; /* MC 96 Feedback */
+PINNODE 697 = CNT2; /* MC 97 Feedback */
+PINNODE 698 = CNT3; /* MC 98 Feedback */
+PINNODE 699 = TIMEOUT; /* MC 99 Feedback */
+PINNODE 700 = CNT4; /* MC 100 Feedback */
+PINNODE 701 = CNT5; /* MC 101 Feedback */
+PINNODE 702 = EXTIO; /* MC 102 Feedback */
+PINNODE 703 = CNT6; /* MC 103 Feedback */
+PINNODE 704 = CNT7; /* MC 104 Feedback */
+PINNODE 705 = SACK2; /* MC 105 Feedback */
+PINNODE 706 = XXL_421; /* MC 106 Feedback */
+PINNODE 707 = DMA2; /* MC 107 Feedback */
+PINNODE 708 = RXIRQC; /* MC 108 Feedback */
+PINNODE 709 = RXIRQA; /* MC 109 Feedback */
+PINNODE 710 = DMA1; /* MC 110 Feedback */
+PINNODE 711 = DMA0; /* MC 111 Feedback */
+PINNODE 712 = DMAACT; /* MC 112 Feedback */
+PINNODE 713 = LBS0; /* MC 113 Feedback */
+PINNODE 714 = CNT1; /* MC 114 Feedback */
+PINNODE 715 = CNT0; /* MC 115 Feedback */
+PINNODE 716 = SACK3; /* MC 116 Feedback */
+PINNODE 717 = RRPLY; /* MC 117 Feedback */
+PINNODE 718 = RPLY; /* MC 118 Feedback */
+PINNODE 719 = QDATA; /* MC 119 Feedback */
+PINNODE 720 = QBUS2; /* MC 120 Feedback */
+PINNODE 721 = LTCSET; /* MC 121 Feedback */
+PINNODE 722 = QSYNC; /* MC 122 Feedback */
+PINNODE 723 = QBUS1; /* MC 123 Feedback */
+PINNODE 724 = TXACKC; /* MC 124 Feedback */
+PINNODE 725 = TXACKA; /* MC 125 Feedback */
+PINNODE 726 = LBS1; /* MC 126 Feedback */
+PINNODE 727 = RXACKA; /* MC 127 Feedback */
+PINNODE 728 = RXACKC; /* MC 128 Feedback */
+
+** Resource Usage **
+
+
+DCERP Field = Summary of Allocations.
+|||||
+|||||_Preset [p,-]       ==  p = PT preset, - No Preset.
+||||
+||||__Reset [g,r,-]      ==  g= Global AR, r = PT reset, - No reset.
+|||
+|||___Clock Enable [e,-] ==  e = Product Term, - always enabled, - none.
+||
+||____Clock [c,g,-],     ==  c = Product term, g = Global term, - No Clock.
+|
+|_____Type [C,D,L,T],    ==  Register type C= combin, D=dff, L=latch, T=tff.
+
+For input only = INPUT.
+
+MCell Pin# Oe   PinDrive  DCERP  FBDrive   DCERP  Foldback  CascadeOut     TotPT output_slew
+MC1   0         --               IACK3     Dg-g-  --        --             2     slow
+MC2   0         --               QBS7      Dg-g-  --        --             2     slow
+MC3   12   on   ABORT     C----  --               --        --             1     slow
+MC4   0         --               LTCSET.AR C----  --        --             2     slow
+MC5   11   on   TOYCE     C----  --               --        --             2     slow
+MC6   10   on   SAB       Dg-g-  --               --        --             2     slow
+MC7   0         --               IACK1     Dg-g-  --        --             3     slow
+MC8   9    on   DV        C----  --               --        --             3     slow
+MC9   0         --               IACK2     Dg-g-  --        --             4     slow
+MC10  0         --               QBUS0     Dg-g-  NA        --             5     slow
+MC11  8    on   BBS7      C----  --               --        --             1     slow
+MC12  0         --               DIN       Dg-g-  NA        --             5     slow
+MC13  6    on   DALOE     C----  --               NA        --             5     slow
+MC14  5    --   SCTL      INPUT  --               --        -> CONT        5     slow
+MC15  0         --               --               --        -> CONT        5     slow
+MC16  4    on   CONT      C----  --               --        --             2     slow
+MC17  22   on   BDOUT     C----  --               --        --             1     slow
+MC18  0         --               LAIO3     Dg---  --        --             1     slow
+MC19  21   on   BDIN      C----  --               --        --             2     slow
+MC20  0         --               DSYNC     Dg-g-  --        --             1     slow
+MC21  20   on   MEMCE     C----  --               --        --             2     slow
+MC22  0         --               ASSEVENT  Dg---  --        --             1     slow
+MC23  0         --               PUP       Dg---  --        --             1     slow
+MC24  18   on   ODT       Dge--  --               --        --             2     slow
+MC25  17   on   INIT      Dge--  --               --        --             2     slow
+MC26  0         --               LBA0      Dc---  --        --             2     slow
+MC27  16   on   OEBUS     C----  --               --        --             3     slow
+MC28  0         --               DAL8.OE   C----  --        --             2     slow
+MC29  15   on   OEDAL     C----  --               --        --             3     slow
+MC30  0         --               LAIO2     Dg---  --        --             3     slow
+MC31  0         --               LAIO1     Dg---  --        --             4     slow
+MC32  14   --   TDI       INPUT  LAIO0     Dg---  --        --             4     slow
+MC33  0         --               --               --        --             0     slow
+MC34  0         --               --               --        --             0     slow
+MC35  31   on   WE        C----  --               --        --             2     slow
+MC36  0         --               --               --        --             0     slow
+MC37  30   PT   DAL0      C----  --               --        --             3     slow
+MC38  29   PT   DAL4      C----  --               --        --             4     slow
+MC39  0         --               --               --        --             0     slow
+MC40  28   PT   DAL7      C----  --               --        --             4     slow
+MC41  0         --               --               --        --             0     slow
+MC42  0         --               --               --        --             0     slow
+MC43  27   on   UB        C----  --               NA        --             5     slow
+MC44  0         --               DRPLY     Dg-g-  --        --             2     slow
+MC45  25   on   LB        C----  --               NA        --             5     slow
+MC46  24   PT   DAL6      C----  --               NA        --             5     slow
+MC47  0         --               TXIRQC    Dg-rp  --        --             2     slow
+MC48  23   --   TMS       INPUT  TXIRQA    Dc-rp  --        --             3     slow
+MC49  41   on   OEX       C----  --               --        --             1     slow
+MC50  0         --               --               --        --             0     slow
+MC51  40   PT   DAL11     C----  --               --        --             1     slow
+MC52  0         --               --               --        --             0     slow
+MC53  39   on   SLU       C----  --               --        --             2     slow
+MC54  0         --               --               --        --             0     slow
+MC55  0         --               --               --        --             0     slow
+MC56  37   on   CON       C----  --               --        --             2     slow
+MC57  36   on   ROM       C----  --               --        --             2     slow
+MC58  0         --               --               --        --             0     slow
+MC59  35   on   BWTBT     C----  --               --        --             3     slow
+MC60  0         --               --               --        --             0     slow
+MC61  34   PT   DAL1      C----  --               --        --             3     slow
+MC62  0         --               --               --        --             0     slow
+MC63  0         --               DMG       Dg-r-  --        --             3     slow
+MC64  33   on   ONBIRQ    C----  --               --        --             4     slow
+MC65  44   on   BRPLY     C----  --               --        --             1     slow
+MC66  0         --               --               --        --             0     slow
+MC67  45   on   BIAKO     C----  --               --        --             1     slow
+MC68  0         --               --               --        --             0     slow
+MC69  46   on   LE        C----  --               --        --             2     slow
+MC70  0         --               --               --        --             0     slow
+MC71  0         --               --               --        --             0     slow
+MC72  48   on   OE        C----  --               --        --             2     slow
+MC73  49   PT   DAL5      C----  --               --        --             3     slow
+MC74  0         --               --               --        --             0     slow
+MC75  50   on   EVENT     Dc--p  --               --        --             3     slow
+MC76  0         --               RDMEM     D--gp  --        --             1     slow
+MC77  51   on   BDMGO     C----  --               --        --             1     slow
+MC78  0         --               IAKO      Dg-g-  --        --             4     slow
+MC79  0         --               IACK0     Dg-g-  NA        --             5     slow
+MC80  52   PT   DAL2      C----  --               --        --             3     slow
+MC81  0         --               LSLU      Dg---  --        --             1     slow
+MC82  0         --               LCON      Dg---  --        --             1     slow
+MC83  54   --   BUFCTL    INPUT  KW11      Dg---  --        --             1     slow
+MC84  0         --               TOY       Dg---  --        --             1     slow
+MC85  55   on   BSYNC     C----  --               --        --             1     slow
+MC86  56   PT   DAL3      C----  --               --        --             1     slow
+MC87  0         --               MAINT     Dg---  --        --             1     slow
+MC88  57   PT   DAL8      C----  --               --        --             1     slow
+MC89  0         --               SACK      Dg-r-  --        --             2     slow
+MC90  0         --               EVENT.AP  C----  --        --             2     slow
+MC91  58   PT   DAL9      C----  --               --        --             1     slow
+MC92  0         --               LROM      Dg---  --        --             2     slow
+MC93  60   PT   DAL12     C----  --               --        --             1     slow
+MC94  61   PT   DAL10     C----  --               --        --             1     slow
+MC95  0         --               WEROM     Dc-r-  --        --             3     slow
+MC96  62   --   TCK       INPUT  LTCIE     Dc-r-  --        --             3     slow
+MC97  63   --   AIO0      INPUT  CNT2      Tg-g-  --        --             1     slow
+MC98  0         --               CNT3      Tg-g-  --        --             1     slow
+MC99  64   --   AIO1      INPUT  TIMEOUT   C----  --        --             1     slow
+MC100 0         --               CNT4      Tg-g-  --        --             1     slow
+MC101 65   --   AIO2      INPUT  CNT5      Tg-g-  --        --             1     slow
+MC102 0         --               EXTIO     C----  --        --             1     slow
+MC103 0         --               CNT6      Tg-g-  --        --             1     slow
+MC104 67   --   AIO3      INPUT  CNT7      Tg-g-  --        --             1     slow
+MC105 68   --   BPOK      INPUT  SACK2     Dg-r-  --        --             2     slow
+MC106 0         --               XXL_421   Dg-g-  --        --             2     slow
+MC107 69   --   MAP       INPUT  DMA2      Dg-g-  --        --             3     slow
+MC108 0         --               RXIRQC    Dc-rp  --        --             3     slow
+MC109 70   --   CLOCK     INPUT  RXIRQA    Dc-rp  --        --             3     slow
+MC110 0         --               DMA1      Dg-g-  --        --             4     slow
+MC111 0         --               DMA0      Dg-g-  NA        --             5     slow
+MC112 71   --   TDO       INPUT  DMAACT    Dg-g-  NA        --             5     slow
+MC113 0         --               LBS0      Dg---  --        --             1     slow
+MC114 0         --               CNT1      Tg-g-  --        --             1     slow
+MC115 73   --   RCVIRQA   INPUT  CNT0      Tg-g-  --        --             1     slow
+MC116 0         --               SACK3     Dg-r-  --        --             2     slow
+MC117 74   --   XMTIRQA   INPUT  RRPLY     Dg-r-  --        --             2     slow
+MC118 75   --   RCVIRQC   INPUT  RPLY      Dg-r-  --        --             2     slow
+MC119 0         --               QDATA     Dg-g-  --        --             2     slow
+MC120 76   --   BSACK     INPUT  QBUS2     Dg-g-  --        --             2     slow
+MC121 0         --               LTCSET    Dc-r-  --        --             2     slow
+MC122 0         --               QSYNC     Dg-g-  --        --             3     slow
+MC123 77   --   BS0       INPUT  QBUS1     Dg-g-  --        --             3     slow
+MC124 0         --               TXACKC    Dc-r-  --        --             3     slow
+MC125 79   --   BS1       INPUT  TXACKA    Dc-r-  --        --             3     slow
+MC126 80        --               LBS1      Dg---  --        --             1     slow
+MC127 0         --               RXACKA    Dc-r-  --        --             3     slow
+MC128 81   --   XMTIRQC   INPUT  RXACKC    Dc-r-  --        --             3     slow
+MC0   2         ALE       INPUT  --               --        --             0     slow
+MC0   1         STRB      INPUT  --               --        --             0     slow
+MC0   84        --               --               --        --             0     slow
+MC0   83        CLK       INPUT  --               --        --             0     slow
+
+Logic Array Block	Logic Cells	I/O Pins	Foldbacks	TotalPT		FanIN	Cascades
+A: LC1	- LC16		14/16(87%)	8/16(50%)	0/16(0%)	49/80(61%)	(27)	2
+B: LC17	- LC32		16/16(100%)	8/16(50%)	0/16(0%)	34/80(42%)	(27)	0
+C: LC33	- LC48		10/16(62%)	8/16(50%)	0/16(0%)	35/80(43%)	(27)	0
+D: LC49	- LC64		9/16(56%)	8/16(50%)	0/16(0%)	21/80(26%)	(27)	0
+E: LC65	- LC80		11/16(68%)	8/16(50%)	0/16(0%)	26/80(32%)	(27)	0
+F: LC81	- LC96		16/16(100%)	8/16(50%)	0/16(0%)	23/80(28%)	(27)	0
+G: LC97	- LC112		16/16(100%)	8/16(50%)	0/16(0%)	35/80(43%)	(27)	0
+H: LC113- LC128		16/16(100%)	7/16(43%)	0/16(0%)	34/80(42%)	(24)	0
+
+Total dedicated input used:	3/4 	(75%)
+Total I/O pins used		63/64 	(98%)
+Total Logic cells used 		110/128 	(85%)
+Total Flip-Flop used 		64/128 	(50%)
+Total Foldback logic used 	0/128 	(0%)
+Total Nodes+FB/MCells 		108/128 	(84%)
+Total cascade used 		2
+Total input pins 		23
+Total output pins 		43
+Total Pts 			257
+Creating pla file PDP11V23.tt3 with 0 inputs 0 outputs, 0 pins 0 nodes and 0 pterms...
+
+----------------  End fitter, Design FITS
+$Device PLCC84 fits 
+FIT1508 completed in 0.00 seconds
