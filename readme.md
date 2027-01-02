@@ -444,9 +444,9 @@ As of 2026-12-30, RT-11 V5.7 also boots from the DISKEmu64 card (step 10) on the
 
 As of 2026-12-31, 2.11BSD also runs from the disk card on the CPU V2-3TH, with `PDP11V23-07`, card firmware `v2.0.0-TH-D11` and the changed kernel. It goes multi-user, checksums of its program files are right, 50 copies of the kernel file compared equal, and `shutdown -h now` stops it properly. RT-11 passes with the same setup: a 3.5 MB file was copied twice, and the copies still matched the original after a power cycle.
 
-As of 2027-01-01, RSTS/E and RSX-11M-PLUS also boot and pass their first tests from the disk card on the CPU V2-3TH, with `PDP11V23-07`. A 2.11BSD loop that copies the kernel file and compares the copy ran for about 8.5 hours (5,384 passes) with no errors reported. With `PDP11V23-08` and the disk card firmware's address workaround turned off, 2.11BSD passed 631 more loops, and RT-11 copied a 3.5 MB file twice without differences. RSTS/E and RSX-11M-PLUS have not been run with `-08` or later yet.
+As of 2027-01-01, RSTS/E and RSX-11M-PLUS also boot and pass their first tests from the disk card on the CPU V2-3TH, with `PDP11V23-07`. A 2.11BSD loop that copies the kernel file and compares the copy ran for about 8.5 hours (5,384 passes) with no errors reported. With `PDP11V23-08` and the disk card firmware's address workaround turned off, 2.11BSD passed 631 more loops, and RT-11 copied a 3.5 MB file twice without differences.
 
-As of 2027-01-02, `PDP11V23-10` and the larger boot ROM work on the CPU V2-3TH. The `burst` test ran 262,144 passes without a wrong word, and RT-11 boots from DU0. RT-11 also boots from tape with `D`, `E` and `166000G`. The clock can be shown and set from the menu, and it kept time with the power off. `T` and `O` work as before, and `4` reports `no device 160334` with no second controller. Booting from a second controller, and `L`, have only been simulated. With the disk card firmware's address workaround turned off, a 2.11BSD loop that copies the kernel file and compares the copy ran 502 passes without an error, and the disk card counted no read or write errors. The ROM images for this mainboard differ from the tested ones only in the name in the banner, and have only been simulated.
+As of 2027-01-02, `PDP11V23-10` and the larger boot ROM work on the CPU V2-3TH. The `burst` test ran 262,144 passes without a wrong word, and RT-11 boots from DU0. RT-11 also boots from tape with `D`, `E` and `166000G`. The clock can be shown and set from the menu, and it kept time with the power off. `T` and `O` work as before, and `4` reports `no device 160334` with no second controller. Booting from a second controller, and `L`, have only been simulated. With the disk card firmware's address workaround turned off, a 2.11BSD loop that copies the kernel file and compares the copy ran 502 passes without an error, and the disk card counted no read or write errors. RSTS/E and RSX-11M-PLUS also boot with `-10` and the workaround turned off; only the boot was checked. The ROM images for this mainboard differ from the tested ones only in the name in the banner, and have only been simulated.
 
 ## Building disk images
 
@@ -455,7 +455,7 @@ The easiest way to get an operating system onto the [DISKEmu64](https://github.c
 | System | Status |
 |---|---|
 | RT-11 V5.7 | These steps were used to build an image. It boots in SIMH 3.9, and from the disk card on a real CPU V2-3TH |
-| RSTS/E V10.1 | These steps were used to build an image, and it boots in SIMH 3.9. Not yet tried on the real hardware |
+| RSTS/E V10.1 | These steps were used to build an image, and it boots in SIMH 3.9, and from the disk card on a real CPU V2-3TH |
 | 2.11BSD, patch level 500 | These steps were used to build an image. It boots in SIMH 3.9, and from the disk card on a real CPU V2-3TH |
 
 RT-11 and RSTS/E are licensed software. Read the terms that come with the kit, and don't publish the images.
